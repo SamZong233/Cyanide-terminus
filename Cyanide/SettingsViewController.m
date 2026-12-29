@@ -12545,9 +12545,8 @@ static NSString * const kProcMgrAutoRefreshSecondsKey = @"procmgrAutoRefreshSeco
     // Round 48: the pill floats at the TOP of the screen, above the process
     // count. The count is the nav-bar prompt ("N active · M suspended"); the
     // pill is hosted on the tab bar controller's view and pinned to its top
-    // safe area — the same spot and host as the existing refresh banner
-    // (MainTabBarController showRefreshBanner), so it sits over the top chrome
-    // (above the prompt/title), never over the list rows or the tab bar.
+    // safe area, so it sits over the top chrome (above the prompt/title),
+    // never over the list rows or the tab bar.
     // Round 47 history: round 46 pinned it to the tab bar's BOTTOM (overlapped
     // the tab buttons); round 47 moved it into the table view's top safe area
     // (below the prompt, over the stats header). Overlay with constraints, not
@@ -12584,9 +12583,9 @@ static NSString * const kProcMgrAutoRefreshSecondsKey = @"procmgrAutoRefreshSeco
     ]];
 
     // Host at the very top of the screen — the tab bar controller's view, so
-    // the pill floats above the nav-bar prompt (the process count), matching
-    // the refresh banner. Fall back to the nav/table view if there is no tab
-    // bar controller (defensive; the viewer always has one in practice).
+    // the pill floats above the nav-bar prompt (the process count). Fall back to
+    // the nav/table view if there is no tab bar controller (defensive; the
+    // viewer always has one in practice).
     UIView *host = self.tabBarController.view
                  ?: (self.navigationController.view ?: self.view);
     [host addSubview:pill];

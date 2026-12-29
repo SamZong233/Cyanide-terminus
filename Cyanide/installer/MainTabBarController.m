@@ -26,7 +26,6 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
 @property (nonatomic, strong) QueuePopupBar *popupBar;
 @property (nonatomic, copy) NSArray<NSLayoutConstraint *> *popupBarConstraints;
 @property (nonatomic, strong) NSTimer *sourcesRefreshTimer;
-@property (nonatomic, strong) UIView *refreshBanner;
 // Kept while the Repo sources switch hides it, so turning it back on restores
 // the same tab.
 @property (nonatomic, strong) UINavigationController *sourcesNav;
@@ -266,15 +265,6 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
 - (void)sourcesDidRefresh:(NSNotification *)note
 {
     [self updateSourcesBadge];
-    // A post without a status (none should remain) is not a failure.
-    NSNumber *statusValue = note.userInfo[@"status"];
-    RepoTweaksRefreshStatus status = statusValue ? (RepoTweaksRefreshStatus)statusValue.integerValue
-                                                 : RepoTweaksRefreshStatusSuccess;
-    if (status == RepoTweaksRefreshStatusSuccess) {
-        [self showRefreshSuccessThenHide];
-    } else {
-        [self showRefreshFailure:status == RepoTweaksRefreshStatusPartial];
-    }
 }
 
 - (void)repoSourcesEnabledDidChange:(NSNotification *)note
@@ -288,8 +278,6 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
         for (Package *pkg in queued) {
             if (pkg.kind == PackageInstallKindRepoTweak) [queue removePackage:pkg];
         }
-        [self.refreshBanner removeFromSuperview];
-        self.refreshBanner = nil;
     }
     [self updateSourcesTabVisibility];
     [self updateSourcesBadge];
@@ -320,6 +308,8 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
     if (selected) self.selectedViewController = selected;
 }
 
+// Runs in the background without a notice. The Sources tab shows its progress
+// and marks the sources that failed.
 - (void)refreshSourcesIfNeeded
 {
     if (!repotweaks_sources_enabled()) return;
@@ -328,147 +318,16 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
     NSTimeInterval now = [[NSDate date] timeIntervalSince1970];
     if (last > 0 && (now - last) < kSourcesRefreshInterval) return;
 
-    [self showRefreshBanner];
     repotweaks_refresh_all_sources(^(RepoTweaksRefreshStatus status, NSArray<NSString *> *messages) {
         (void)messages;
-        // A partial refresh still counts: retrying at every launch would only
-        // repeat the failure banner for a source that is down for good.
+        // A partial refresh still counts: retrying at every launch would not
+        // help a source that is down for good.
         if (status != RepoTweaksRefreshStatusFailure) {
             NSUserDefaults *dd = [NSUserDefaults standardUserDefaults];
             [dd setDouble:[[NSDate date] timeIntervalSince1970] forKey:kSourcesLastRefreshKey];
             [dd synchronize];
         }
     });
-}
-
-- (void)showRefreshBanner
-{
-    if (self.refreshBanner) return;
-
-    UIView *banner = [[UIView alloc] init];
-    banner.translatesAutoresizingMaskIntoConstraints = NO;
-    banner.backgroundColor = [UIColor.systemBlueColor colorWithAlphaComponent:0.9];
-    banner.layer.cornerRadius = 10.0;
-    banner.layer.cornerCurve = kCACornerCurveContinuous;
-    banner.alpha = 0.0;
-    banner.tag = 0;
-
-    UIActivityIndicatorView *spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
-    spinner.translatesAutoresizingMaskIntoConstraints = NO;
-    spinner.color = UIColor.whiteColor;
-    spinner.tag = 100;
-    [spinner startAnimating];
-    [banner addSubview:spinner];
-
-    UIImageView *checkmark = [[UIImageView alloc] initWithImage:
-        [UIImage systemImageNamed:@"checkmark.circle.fill"
-               withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:16.0 weight:UIImageSymbolWeightSemibold]]];
-    checkmark.translatesAutoresizingMaskIntoConstraints = NO;
-    checkmark.tintColor = UIColor.whiteColor;
-    checkmark.tag = 101;
-    checkmark.alpha = 0.0;
-    checkmark.hidden = YES;
-    [banner addSubview:checkmark];
-
-    UILabel *label = [[UILabel alloc] init];
-    label.translatesAutoresizingMaskIntoConstraints = NO;
-    label.text = @"Refreshing sources…";
-    label.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold];
-    label.textColor = UIColor.whiteColor;
-    label.tag = 102;
-    [banner addSubview:label];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [spinner.leadingAnchor    constraintEqualToAnchor:banner.leadingAnchor constant:12.0],
-        [spinner.centerYAnchor    constraintEqualToAnchor:banner.centerYAnchor],
-        [checkmark.leadingAnchor  constraintEqualToAnchor:banner.leadingAnchor constant:12.0],
-        [checkmark.centerYAnchor  constraintEqualToAnchor:banner.centerYAnchor],
-        [label.leadingAnchor      constraintEqualToAnchor:spinner.trailingAnchor constant:8.0],
-        [label.centerYAnchor      constraintEqualToAnchor:banner.centerYAnchor],
-        [label.trailingAnchor     constraintLessThanOrEqualToAnchor:banner.trailingAnchor constant:-12.0],
-    ]];
-
-    [self.view addSubview:banner];
-
-    [NSLayoutConstraint activateConstraints:@[
-        [banner.topAnchor      constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:4.0],
-        [banner.centerXAnchor  constraintEqualToAnchor:self.view.centerXAnchor],
-        [banner.heightAnchor   constraintEqualToConstant:34.0],
-    ]];
-
-    self.refreshBanner = banner;
-    [self.view layoutIfNeeded];
-    [UIView animateWithDuration:0.3 animations:^{ banner.alpha = 1.0; }];
-}
-
-- (void)showRefreshSuccessThenHide
-{
-    UIView *banner = self.refreshBanner;
-    if (!banner) return;
-
-    UIActivityIndicatorView *spinner = [banner viewWithTag:100];
-    UIImageView *checkmark = (UIImageView *)[banner viewWithTag:101];
-    UILabel *label = (UILabel *)[banner viewWithTag:102];
-
-    [UIView animateWithDuration:0.25 animations:^{
-        spinner.alpha = 0.0;
-        banner.backgroundColor = [UIColor.systemGreenColor colorWithAlphaComponent:0.9];
-    } completion:^(BOOL finished) {
-        [spinner stopAnimating];
-        checkmark.hidden = NO;
-        label.text = @"Sources up to date";
-        [UIView animateWithDuration:0.2 animations:^{
-            checkmark.alpha = 1.0;
-        }];
-    }];
-
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        if (self.refreshBanner != banner) return;
-        self.refreshBanner = nil;
-        [UIView animateWithDuration:0.3 animations:^{
-            banner.alpha = 0.0;
-        } completion:^(BOOL finished) {
-            [banner removeFromSuperview];
-        }];
-    });
-}
-
-- (void)showRefreshFailure:(BOOL)partial
-{
-    UIView *banner = self.refreshBanner;
-    if (!banner) return;
-    UIActivityIndicatorView *spinner = [banner viewWithTag:100];
-    UIImageView *checkmark = (UIImageView *)[banner viewWithTag:101];
-    UILabel *label = (UILabel *)[banner viewWithTag:102];
-    [spinner stopAnimating];
-    spinner.hidden = YES;
-    checkmark.hidden = YES;
-    banner.backgroundColor = [UIColor colorWithRed:partial ? 0.85 : 0.75
-                                               green:partial ? 0.58 : 0.20
-                                                blue:0.10
-                                               alpha:0.95];
-    label.text = partial ? @"Some sources could not be refreshed" : @"Source refresh failed";
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        if (self.refreshBanner != banner) return;
-        self.refreshBanner = nil;
-        [UIView animateWithDuration:0.3 animations:^{
-            banner.alpha = 0.0;
-        } completion:^(BOOL finished) {
-            [banner removeFromSuperview];
-        }];
-    });
-}
-
-- (void)hideRefreshBanner
-{
-    UIView *banner = self.refreshBanner;
-    if (!banner) return;
-    self.refreshBanner = nil;
-    [UIView animateWithDuration:0.3 animations:^{
-        banner.alpha = 0.0;
-    } completion:^(BOOL finished) {
-        [banner removeFromSuperview];
-    }];
 }
 
 - (void)updateSourcesBadge
