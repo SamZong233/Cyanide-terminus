@@ -113,7 +113,7 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
     [container addSubview:self.confirmButton];
 
     UIButtonConfiguration *clearCfg = [UIButtonConfiguration plainButtonConfiguration];
-    clearCfg.title = @"Clear Queue";
+    clearCfg.title = CyanideLocalized(@"Clear Queue");
     clearCfg.baseForegroundColor = UIColor.systemRedColor;
     clearCfg.titleTextAttributesTransformer = ^NSDictionary<NSAttributedStringKey,id> *(NSDictionary<NSAttributedStringKey,id> *incoming) {
         NSMutableDictionary *attrs = [incoming mutableCopy];
@@ -164,7 +164,7 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
         confirmTitle = @"Confirm";
     }
     UIButtonConfiguration *cfg = self.confirmButton.configuration;
-    cfg.title = confirmTitle;
+    cfg.title = CyanideLocalized(confirmTitle);
     self.confirmButton.configuration = cfg;
 }
 
@@ -344,7 +344,7 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
         case QueueReviewSectionReApply: label = @"Already Active"; break;
         default: return nil;
     }
-    return [NSString stringWithFormat:@"%@  ·  %ld", label, (long)list.count];
+    return [NSString stringWithFormat:@"%@  ·  %ld", CyanideLocalized(label), (long)list.count];
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section
@@ -363,10 +363,10 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
     switch ((QueueReviewSection)section) {
         case QueueReviewSectionInstall:
             if (![self queueIncludesHideHomeBar]) return nil;
-            return @"Hide Home Bar must run by itself because it edits the system home-indicator asset and then needs a respring. Run it alone first, then apply other tweaks after the respring.";
+            return CyanideLocalized(@"Hide Home Bar must run by itself because it edits the system home-indicator asset and then needs a respring. Run it alone first, then apply other tweaks after the respring.");
         case QueueReviewSectionReApply:
             if ([self packagesForSection:QueueReviewSectionReApply].count == 0) return nil;
-            return @"These are already installed, not new pending changes. Confirming re-runs the chain so RemoteCall-backed tweaks come back after a force-quit. To stop one from running, deactivate it from the Packages tab, or use Reset All Packages in Settings → Quick Actions.";
+            return CyanideLocalized(@"These are already installed, not new pending changes. Confirming re-runs the chain so RemoteCall-backed tweaks come back after a force-quit. To stop one from running, deactivate it from the Packages tab, or use Reset All Packages in Settings → Quick Actions.");
         default:
             return nil;
     }
@@ -547,7 +547,7 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
 
     Package *pkg = packages[indexPath.row];
     UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive
-                                                                         title:@"Remove"
+                                                                         title:CyanideLocalized(@"Remove")
                                                                        handler:^(UIContextualAction * _Nonnull action, __kindof UIView * _Nonnull sourceView, void (^ _Nonnull completionHandler)(BOOL)) {
         [[PackageQueue sharedQueue] removePackage:pkg];
         completionHandler(YES);

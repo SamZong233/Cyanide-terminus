@@ -3253,7 +3253,8 @@ static void settings_apply_heartbeat_start(NSString *label)
             g_apply_heartbeat_last = tick;
             int secs = (int)(tick - g_apply_heartbeat_since + 0.5);
             log_user("      … %s (%ds)\n", g_apply_heartbeat_label.UTF8String, secs);
-            settings_post_apply_status([NSString stringWithFormat:@"%@ (%ds)", g_apply_heartbeat_label, secs]);
+            settings_post_apply_status([NSString stringWithFormat:CyanideLocalized(@"%@ (%ds)"),
+                                        CyanideLocalized(g_apply_heartbeat_label), secs]);
         });
         g_apply_heartbeat_timer = t;
         dispatch_resume(t);
@@ -8373,7 +8374,7 @@ static void settings_show_springboard_progress(NSString *toolName)
 static void settings_show_followup_progress(NSString *toolName)
 {
     NSString *detail = toolName.length
-        ? [NSString stringWithFormat:@"Continuing with %@…", toolName]
+        ? [NSString stringWithFormat:CyanideLocalized(@"Continuing with %@…"), CyanideLocalized(toolName)]
         : @"Starting the requested action…";
     settings_show_activity_progress(@"Kernel access ready", detail, 8.0);
 }
@@ -8485,9 +8486,9 @@ static void settings_run_exploit_with_log_reason(UIViewController *presenter, NS
     NSString *a18Note = settings_device_is_a18_above()
         ? @"\n\nOn A18 / M4 a run can reboot the device (about a 50/50 chance). If it does, just try again."
         : @"";
-    NSString *message = [NSString stringWithFormat:@"%@Run %@ now? No tweaks are applied, and the log is shown while it runs. "
-                        @"It takes a minute; keep Cyanide open in the foreground.%@",
-                        reason.length ? [reason stringByAppendingString:@"\n\n"] : @"", engine, a18Note];
+    NSString *message = [NSString stringWithFormat:CyanideLocalized(@"%@Run %@ now? No tweaks are applied, and the log is shown while it runs. "
+                        @"It takes a minute; keep Cyanide open in the foreground.%@"),
+                        reason.length ? [reason stringByAppendingString:@"\n\n"] : @"", CyanideLocalized(engine), CyanideLocalized(a18Note)];
     UIAlertController *ac = [UIAlertController alertControllerWithTitle:runTitle message:message
                                                          preferredStyle:UIAlertControllerStyleAlert];
     [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction *a) {
@@ -8528,11 +8529,11 @@ void settings_ensure_explicit_krw_async(UIViewController *presenter,
             NSString *runTitle = isTerminus ? @"Run Terminus?" : @"Run Exploit?";
             NSString *runButton = isTerminus ? @"Run Terminus" : @"Run Exploit";
             NSString *msg = [NSString stringWithFormat:
-                @"%@ needs kernel access, and there is no active session.\n\n"
+                CyanideLocalized(@"%@ needs kernel access, and there is no active session.\n\n"
                 @"%@ now? Only kernel access is acquired — no tweaks are applied. "
                 @"It takes about 30–60 seconds; keep Cyanide open in the foreground. "
-                @"A failed run can restart the device.",
-                toolName ?: @"This action", runButton];
+                @"A failed run can restart the device."),
+                CyanideLocalized(toolName ?: @"This action"), CyanideLocalized(runButton)];
             UIAlertController *ac = [UIAlertController alertControllerWithTitle:runTitle message:msg
                                                                  preferredStyle:UIAlertControllerStyleAlert];
             [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction *a) {
@@ -8593,7 +8594,7 @@ void settings_tool_needs_exploit(UIViewController *tool, UITableView *tableView,
                                  void (^retry)(void))
 {
     (void)tableView;
-    NSString *reason = [NSString stringWithFormat:@"%@ needs kernel access, and there is no saved session.", toolName];
+    NSString *reason = [NSString stringWithFormat:CyanideLocalized(@"%@ needs kernel access, and there is no saved session."), CyanideLocalized(toolName)];
     void (^again)(void) = [retry copy];
     void (^done)(BOOL) = ^(BOOL ready) { if (ready && again) again(); };
     settings_offer_exploit_popup(tool, reason, toolName, done, 10);
@@ -9737,8 +9738,8 @@ static NSString *settings_location_sim_mode_summary(NSUserDefaults *d)
         ? @"Mode: Target simulation started"
         : @"Mode: Real location requested";
     NSString *note = simulationStarted ? @"\nUse Restore Real Location to stop it." : @"";
-    return [NSString stringWithFormat:@"%@%@\nTarget: %@", simulation, note,
-            settings_location_sim_target_summary(d)];
+    return [NSString stringWithFormat:CyanideLocalized(@"%@%@\nTarget: %@"), CyanideLocalized(simulation),
+            CyanideLocalized(note), CyanideLocalized(settings_location_sim_target_summary(d))];
 }
 
 static BOOL settings_apply_location_sim_from_defaults_locked(NSUserDefaults *d)
@@ -12119,8 +12120,10 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
             runSucceeded = YES;
             if (runWarnings.count) {
                 runPartial = YES;
+                NSMutableArray<NSString *> *shownWarnings = [NSMutableArray array];
+                for (NSString *warning in runWarnings) [shownWarnings addObject:CyanideLocalized(warning)];
                 runCompletionMessage = [NSString stringWithFormat:@"Finished with warnings. Did not apply: %@.",
-                                        [runWarnings componentsJoinedByString:@", "]];
+                                        [shownWarnings componentsJoinedByString:@", "]];
             } else {
                 runCompletionMessage = @"Done. All requested changes finished.";
             }
@@ -12179,7 +12182,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                 runSucceeded = NO;
                 runPartial = YES;
                 runCompletionMessage = runCompletionMessage.length
-                    ? [NSString stringWithFormat:@"%@ — %@", preflightFailure, runCompletionMessage]
+                    ? [NSString stringWithFormat:@"%@ — %@", CyanideLocalized(preflightFailure), CyanideLocalized(runCompletionMessage)]
                     : preflightFailure;
             }
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -13603,7 +13606,7 @@ static NSString *pm_chip_name(NSString *machine) {
     // screen is going stale -- say so instead of freezing silently.
     if (self.pmIncompletePasses >= 2)
         self.navigationItem.prompt = [self.navigationItem.prompt
-            stringByAppendingString:@" · not updating (kernel reads failing)"];
+            stringByAppendingString:CyanideLocalized(@" · not updating (kernel reads failing)")];
     [self.tableView reloadData];
 }
 
@@ -15699,10 +15702,10 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
 {
     if (section == 0) {
-        return @"Only icons with matching bundle IDs change. Missing apps keep their stock icon.";
+        return CyanideLocalized(@"Only icons with matching bundle IDs change. Missing apps keep their stock icon.");
     }
     if (section == 1) {
-        return @"Use a binary plist when you want one portable file instead of a folder of PNGs.";
+        return CyanideLocalized(@"Use a binary plist when you want one portable file instead of a folder of PNGs.");
     }
     return nil;
 }
@@ -16437,8 +16440,8 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
                     : @"OTA updates enabled. Reboot (or a userspace restart) is required for changes to take effect.")
                 : @"Could not change OTA updates. Check the log above for [OTA], [SBX-T] and [APFS-T] lines.";
             if (!ok && darksword_ota_last_error().length) {
-                message = [NSString stringWithFormat:@"OTA failed: %@", darksword_ota_last_error()];
-                log_user("%s\n", message.UTF8String);
+                log_user("OTA failed: %s\n", darksword_ota_last_error().UTF8String);
+                message = [NSString stringWithFormat:@"OTA failed: %@", CyanideLocalized(darksword_ota_last_error())];
             }
             printf("[SETTINGS] OTA %s result=%d\n", disable ? "disable" : "enable", ok);
             settings_post_actions_complete_async(ok, message);
@@ -16488,7 +16491,7 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
             NSString *message = [NSString stringWithFormat:
                 @"OTA Updates edits launchd's disabled.plist and needs kernel access, and there is no active session.\n\n"
                 @"%@ now? Only kernel access is acquired — no tweaks are applied. It can take a minute, and a failed run can restart the device.",
-                exploitButton];
+                CyanideLocalized(exploitButton)];
             UIAlertController *ac = [UIAlertController alertControllerWithTitle:exploitTitle
                                                                         message:message
                                                                  preferredStyle:UIAlertControllerStyleAlert];
@@ -16627,24 +16630,24 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
             message = refusal;
         } else if (!ok || !badgeHandled) {
             NSMutableString *text = [NSMutableString string];
-            if (!ok) [text appendString:error ?: @"The update message couldn't be removed."];
+            if (!ok) [text appendString:CyanideLocalized(error ?: @"The update message couldn't be removed.")];
             if (!badgeHandled) {
                 if (text.length) [text appendString:@" "];
-                [text appendString:badgeError ?: @"The Settings badge setting couldn't be cleared."];
+                [text appendString:CyanideLocalized(badgeError ?: @"The Settings badge setting couldn't be cleared.")];
             }
             message = text.length ? text : @"The update notice couldn't be removed. Check the log.";
         } else {
             NSMutableString *text = [NSMutableString string];
             if (result.updateFollowUpsSeen > 0) {
-                [text appendFormat:@"Removed %d update message%s from Settings. ",
-                 result.updateFollowUpsCleared, result.updateFollowUpsCleared == 1 ? "" : "s"];
+                [text appendString:CyanideLocalized([NSString stringWithFormat:@"Removed %d update message%s from Settings. ",
+                 result.updateFollowUpsCleared, result.updateFollowUpsCleared == 1 ? "" : "s"])];
             }
             if (result.iconBadgeWasSet && result.iconBadgeCleared)
-                [text appendString:@"The Settings icon badge was cleared. "];
+                [text appendString:CyanideLocalized(@"The Settings icon badge was cleared. ")];
             else if (badgeWasSetBefore && badgeHandled)
-                [text appendString:@"The Settings badge setting was cleared. "];
+                [text appendString:CyanideLocalized(@"The Settings badge setting was cleared. ")];
             if (result.updateFollowUpsSeen > 0)
-                [text appendString:@"Open Settings again to see the change."];
+                [text appendString:CyanideLocalized(@"Open Settings again to see the change.")];
             message = text.length ? text : @"The update notice is clear.";
         }
 
@@ -16694,11 +16697,12 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
             else message = user == CYUpdateBlockAudience
                 ? @"Updates are blocked. This works from the next restart on."
                 : @"Only the update addresses are blocked, which isn't enough on iOS 27. Tap Block Updates.";
+            message = CyanideLocalized(message);
             if (services > 0 && !unreadable)
-                message = [message stringByAppendingString:@"\n\nAn earlier Cyanide version also listed update services as off. "
-                                                           @"iOS ignores that here. Allow Updates Again removes it."];
+                message = [message stringByAppendingString:CyanideLocalized(@"\n\nAn earlier Cyanide version also listed update services as off. "
+                                                           @"iOS ignores that here. Allow Updates Again removes it.")];
             if (others.length)
-                message = [message stringByAppendingFormat:@"\n\nUpdate settings not made by Cyanide, for example by a beta profile or another update blocker:%@", others];
+                message = [message stringByAppendingFormat:CyanideLocalized(@"\n\nUpdate settings not made by Cyanide, for example by a beta profile or another update blocker:%@"), others];
             settings_simple_alert(self, @"OTA Updates", message);
         });
     });
@@ -17671,10 +17675,10 @@ static const NSInteger kPasscodePreviewRow = 1;
         @"kind": @"info",
         @"title": @"Selected Style",
         @"subtitle": theme
-            ? [NSString stringWithFormat:@"%@ · %lu/10 digits · %@",
+            ? [NSString stringWithFormat:CyanideLocalized(@"%@ · %lu/10 digits · %@"),
                                        settings_passcode_selected_theme_display_name(),
                                        (unsigned long)presentDigits.count,
-                                       stateText]
+                                       CyanideLocalized(stateText)]
             : @"None selected. Import a style below, or tap a key in the preview.",
     }];
 
@@ -18385,38 +18389,38 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
             return @"These save a change once, straight from their own page. They don't go through the queue or Apply Tweaks.";
         }
         if ((RootSection)section == RootSectionInDev && self.inDevBundleRows.count > 0) {
-            return @"These entries are not installable because they do not work yet. They remain visible so the unfinished settings/source paths are discoverable for anyone who wants to continue them.";
+            return CyanideLocalized(@"These entries are not installable because they do not work yet. They remain visible so the unfinished settings/source paths are discoverable for anyone who wants to continue them.");
         }
         return nil;
     }
     NSInteger s = self.underlyingSection;
     if (s == SectionLaunch) {
-        return @"Terminus kernel access starts when you choose Run. Keep Alive applies only while Cyanide is minimized; an App Switcher kill still terminates the process.";
+        return CyanideLocalized(@"Terminus kernel access starts when you choose Run. Keep Alive applies only while Cyanide is minimized; an App Switcher kill still terminates the process.");
     }
     if (s == SectionSBC && settings_home_screen_rotates()) {
         return [NSString stringWithFormat:@"A page holds as many icons as the portrait grid. If the landscape grid has fewer places, the last icons on a full page only appear in portrait. The iPad's Dock sizes itself. Page defaults are %ld icons on page one and %ld on later pages.",
                 (long)kSBCDefaultFirstPageIcons, (long)kSBCDefaultOtherPageIcons];
     }
     if (s == SectionSBC) {
-        return [NSString stringWithFormat:@"Stock iOS defaults: dock %ld, columns %ld, rows %ld. The optional Dock app move runs after Dock expansion and before page arrangement; the Watusi WhatsApp duplicate is the initial selection. Page defaults are %ld icons on page one and %ld on later pages.",
+        return CyanideLocalized([NSString stringWithFormat:@"Stock iOS defaults: dock %ld, columns %ld, rows %ld. The optional Dock app move runs after Dock expansion and before page arrangement; the Watusi WhatsApp duplicate is the initial selection. Page defaults are %ld icons on page one and %ld on later pages.",
                 (long)kSBCDefaultDockIcons, (long)kSBCDefaultCols, (long)kSBCDefaultRows,
-                (long)kSBCDefaultFirstPageIcons, (long)kSBCDefaultOtherPageIcons];
+                (long)kSBCDefaultFirstPageIcons, (long)kSBCDefaultOtherPageIcons]);
     }
     if (s == SectionDarkSwordTweaks) {
-        return @"SpringBoard Tweaks (originally from the DarkSword-Tweaks set). These are SpringBoard memory patches: one you turn off stays active until the next respring.";
+        return CyanideLocalized(@"SpringBoard Tweaks (originally from the DarkSword-Tweaks set). These are SpringBoard memory patches: one you turn off stays active until the next respring.");
     }
     if (s == SectionDragCoefficient) {
-        return @"Overrides _UIAnimationDragCoefficient in SpringBoard. Type the raw coefficient: 1.00 = stock, 0.50 = 2× faster, 0.25 = 4× faster, minimum 0.01. Originally from kolbicz/DarkSword-Tweaks.";
+        return CyanideLocalized(@"Overrides _UIAnimationDragCoefficient in SpringBoard. Type the raw coefficient: 1.00 = stock, 0.50 = 2× faster, 0.25 = 4× faster, minimum 0.01. Originally from kolbicz/DarkSword-Tweaks.");
     }
     if (s == SectionLockScreenDuration) {
-        return @"Extends the lock screen's own dim-then-sleep timer (separate from Settings > Auto-Lock) so you get more time to read notifications. Type the exact seconds, then tap Apply — it writes the SpringBoard preference SBMinimumLockscreenIdleTime (a global floor) and offers a respring to apply it. Like OTA Updates it is a manual action; the value persists across respring and reboot. Tap Remove to restore stock. Run the chain at least once first so kernel access is active.";
+        return CyanideLocalized(@"Extends the lock screen's own dim-then-sleep timer (separate from Settings > Auto-Lock) so you get more time to read notifications. Type the exact seconds, then tap Apply — it writes the SpringBoard preference SBMinimumLockscreenIdleTime (a global floor) and offers a respring to apply it. Like OTA Updates it is a manual action; the value persists across respring and reboot. Tap Remove to restore stock. Run the chain at least once first so kernel access is active.");
     }
     if (s == SectionLayoutExtras) {
         NSInteger major = [[NSProcessInfo processInfo] operatingSystemVersion].majorVersion;
         if (major >= 26) {
-            return @"Adds extra padding and icon scaling on top of the stock home/dock layout. New apps and pages use it too. Icons keep their proportions; padding moves them closer together, so with a lot of padding also lower the icon scale. Widgets keep their size. Hit Run to apply; values aren't persisted across respring.";
+            return CyanideLocalized(@"Adds extra padding and icon scaling on top of the stock home/dock layout. New apps and pages use it too. Icons keep their proportions; padding moves them closer together, so with a lot of padding also lower the icon scale. Widgets keep their size. Hit Run to apply; values aren't persisted across respring.");
         }
-        return @"Adds extra padding and per-icon scaling on top of the stock home/dock layout. Defaults are zero padding and 100% scale (no change). Toggle Enable on and hit Run to apply; values aren't persisted across respring.";
+        return CyanideLocalized(@"Adds extra padding and per-icon scaling on top of the stock home/dock layout. Defaults are zero padding and 100% scale (no change). Toggle Enable on and hit Run to apply; values aren't persisted across respring.");
     }
     if (s == SectionCarrierAlias) {
         return @"Shows your own names for your carriers. A name follows the carrier, not the SIM slot, so it stays right when eSIMs trade places. "
@@ -18424,87 +18428,87 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
                @"Run Cyanide after changing a name, and keep it open with the screen on until the run finishes. A respring brings the real names back until the next run, and so can turning an eSIM off and on.";
     }
     if (s == SectionSwitcherAutoClose) {
-        return @"When one of these apps quits, SpringBoard removes its App Switcher card, as if you had swiped it away. "
+        return CyanideLocalized(@"When one of these apps quits, SpringBoard removes its App Switcher card, as if you had swiped it away. "
                @"Works for any app you pick, as soon as its process ends: when it quits on its own, crashes or is closed by iOS. "
                @"Apps that are only in the background keep their card. "
                @"Handy for apps that open another app and quit, which otherwise leave an empty card behind every time.\n\n"
-               @"Set up in SpringBoard's memory by a run: it then works for every launch of the app until the next respring.";
+               @"Set up in SpringBoard's memory by a run: it then works for every launch of the app until the next respring.");
     }
     if (s == SectionCarPlay) {
-        return @"Lifts CarPlay's \"enable Siri\" lock-out while Siri stays off. "
+        return CyanideLocalized(@"Lifts CarPlay's \"enable Siri\" lock-out while Siri stays off. "
                @"CarPlay restarts with every connection, so this is a one-time action per connection: "
                @"tap it while the car is connected and shows \"CarPlay Not Available\". "
                @"The CarPlay button in Control Center, the Shortcuts action (e.g. a \"When CarPlay "
                @"connects\" automation) and cyanide://carplay do the same. Nothing is installed or kept "
-               @"applied. Needs kernel access from an earlier Run.";
+               @"applied. Needs kernel access from an earlier Run.");
     }
     if (s == SectionSupervision) {
-        return @"Marks the device as supervised, with \"" @SUPERVISION_ORGANIZATION_NAME @"\" as the organization, so "
+        return CyanideLocalized(@"Marks the device as supervised, with \"" @SUPERVISION_ORGANIZATION_NAME @"\" as the organization, so "
                @"configuration profiles with supervised-only restrictions can be installed. Only the flag "
                @"is set: no device management is involved and nothing is restricted by itself. "
                @"Activate and Deactivate are written right away, take effect without a restart (reopen "
                @"Settings) and persist across reboots. Deactivate puts the previous values back; a device supervised by a "
                @"real organization is left alone. Uses saved kernel access; a full exploit run is only "
-               @"offered when there is none.";
+               @"offered when there is none.");
     }
     if (s == SectionAutomationBanners) {
-        return @"Bluetooth, Wi-Fi, Location, Email and Message automations always show \"Running your automation\", "
+        return CyanideLocalized(@"Bluetooth, Wi-Fi, Location, Email and Message automations always show \"Running your automation\", "
                @"and Shortcuts isn't listed in Settings › Notifications, so it can't be turned off there. "
                @"Hide Automation Banners turns Shortcuts' notifications off, as that switch would; the automations still run. "
                @"Like OTA Updates this is a manual action with no Run or Apply step: iOS saves the setting, "
                @"so it stays after respring and reboot. It also hides Shortcuts' other notifications "
                @"(\"Notify When Run\", errors). Show Automation Banners turns them back on. "
-               @"Run the chain at least once first so kernel access is active.";
+               @"Run the chain at least once first so kernel access is active.");
     }
     if (s == SectionCallRecordingSound) {
-        return @"Replaces the sounds iOS plays when a call recording starts and stops with silent ones. "
+        return CyanideLocalized(@"Replaces the sounds iOS plays when a call recording starts and stops with silent ones. "
                @"The change is written right away and stays after respring and reboot, though it may need one of them to take effect. "
                @"Cyanide saves the originals in its own storage first; tap Restore Original Sounds before removing Cyanide, "
                @"because the saved originals go with it.\n\n"
                @"These sounds may be legally required where you or the other people on the call are. "
                @"You are responsible for how you use this, at your own risk.\n\n"
                @"Credits: YangJiiii (@duongduong0908) for EnsWilde and Disable Call Recording, "
-               @"@Little_34306 for the original concept, Cyanide port by zeroxjf.";
+               @"@Little_34306 for the original concept, Cyanide port by zeroxjf.");
     }
     if (s == SectionParallax) {
-        return @"Stops the wallpaper and icons from moving when you tilt the phone. It needs a respring to show, "
-               @"and stays after respring and reboot until you restore it.\n\nCredits: Facet by huamidev, Nugget by leminlimez.";
+        return CyanideLocalized(@"Stops the wallpaper and icons from moving when you tilt the phone. It needs a respring to show, "
+               @"and stays after respring and reboot until you restore it.\n\nCredits: Facet by huamidev, Nugget by leminlimez.");
     }
     if (s == SectionAirDrop) {
-        return @"iOS turns AirDrop's Everyone option off again after 10 minutes. This removes that limit. It works without a "
+        return CyanideLocalized(@"iOS turns AirDrop's Everyone option off again after 10 minutes. This removes that limit. It works without a "
                @"respring and stays after a reboot. Afterwards, choose Everyone in Settings › General › AirDrop.\n\n"
                @"Anyone nearby can then send you AirDrop requests at any time, so go back to Contacts Only when you don't need it.\n\n"
-               @"Credits: Facet by huamidev, Nugget by leminlimez.";
+               @"Credits: Facet by huamidev, Nugget by leminlimez.");
     }
     if (s == SectionLiquidGlass) {
-        return @"Choose what to remove, then tap Apply. Highlights are the bright edges around the glass. It needs a respring to show, "
+        return CyanideLocalized(@"Choose what to remove, then tap Apply. Highlights are the bright edges around the glass. It needs a respring to show, "
                @"and stays after respring and reboot until you restore it. Apps keep their glass.\n\n"
-               @"Credits: Facet by huamidev, Nugget by leminlimez.";
+               @"Credits: Facet by huamidev, Nugget by leminlimez.");
     }
     if (s == SectionHideHomeBar) {
-        return @"Hides the bar at the bottom of the screen. It needs a respring to show, "
+        return CyanideLocalized(@"Hides the bar at the bottom of the screen. It needs a respring to show, "
                @"and lasts until the next reboot. Restore Home Bar brings it back after another respring.\n\n"
                @"The respring also removes tweaks that are applied in memory, so hide the bar first and apply those afterwards.\n\n"
                @"Credits: C4ndyF1sh/ZeroCalories for the home bar target, jailbreakdotparty/dirtyZero for the "
-               @"page-zeroing idea, Cyanide port by zeroxjf.";
+               @"page-zeroing idea, Cyanide port by zeroxjf.");
     }
     if (s == SectionOTA) {
         if (!daemon_catalog_ota_disable_supported() && file_access_applies()) {
-            return @"This iOS version keeps its update services running, so Cyanide can't turn them off. "
+            return CyanideLocalized(@"This iOS version keeps its update services running, so Cyanide can't turn them off. "
                    @"Block Updates makes them look for updates in the wrong place instead, "
                    @"and turns off new update messages and badges. One that is already shown in the Settings app can stay.\n\n"
                    @"Restart afterwards. Software Update then can't check for updates. The block can also "
                    @"stop other Apple downloads, such as fonts or Siri voices, until you allow updates again.\n\n"
                    @"Allow Updates Again puts the previous settings back, also after a restart. Use it before you remove Cyanide.\n\n"
-                   @"Credits: forcequitOS for Stasis, ichitaso for OTADisabler.";
+                   @"Credits: forcequitOS for Stasis, ichitaso for OTADisabler.");
         }
         if (!daemon_catalog_ota_disable_supported()) {
-            return @"This iOS version force-enables the Software Update daemons "
+            return CyanideLocalized(@"This iOS version force-enables the Software Update daemons "
                    @"(DisableAllowed=false in the board's jetsam properties), so launchd starts "
                    @"them even when disabled.plist lists them. Disabling the other update labels "
-                   @"cannot stop updates. Cyanide does not offer this switch on this device.";
+                   @"cannot stop updates. Cyanide does not offer this switch on this device.");
         }
-        return @"Blocks or restores the launchd jobs that run over-the-air system updates. "
+        return CyanideLocalized(@"Blocks or restores the launchd jobs that run over-the-air system updates. "
                @"Tap Disable OTA Updates to block them or Enable OTA Updates to restore them — "
                @"like Lock Screen Duration these are manual actions, written immediately with no "
                @"Run or Apply step, and the state persists across reboots. Read Current Status "
@@ -18513,10 +18517,10 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
                @"and shows the exploit log and OTA progress. "
                @"Edits launchd disabled.plist; a reboot or userspace restart is required for "
                @"changes to take effect. A failed or partial write can affect which system "
-               @"services start, so use this at your own risk.";
+               @"services start, so use this at your own risk.");
     }
     if (s == SectionNanoRegistry) {
-        return @"Changes the watchOS pairing range saved on this iPhone.\n\n"
+        return CyanideLocalized(@"Changes the watchOS pairing range saved on this iPhone.\n\n"
                @"Most people should tap Use watchOS Range 99/23/10/6, then Apply Pairing Override. "
                @"These are pairing protocol generations, not Apple Watch model numbers. "
                @"99 raises the watchOS pairing ceiling. 23 keeps the generation-23 setup protocol accepted. "
@@ -18524,49 +18528,49 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
                @"Apple Watch Ultra 3 cannot pair on iOS versions below 26 at this time.\n\n"
                @"This edits a system pairing file; Cyanide saves a .cyanide.bak backup beside it. "
                @"The edit can fail or only partly apply, so use it at your own risk. "
-               @"Respring or reboot after applying before you try to pair.";
+               @"Respring or reboot after applying before you try to pair.");
     }
     if (s == SectionPowercuff) {
-        return @"Underclocks the CPU/GPU via thermalmonitord by simulating thermal pressure. Nominal is the daily-use default. Light, Moderate, and Heavy intentionally underclock the CPU more and can make the device feel laggy, especially on older hardware.";
+        return CyanideLocalized(@"Underclocks the CPU/GPU via thermalmonitord by simulating thermal pressure. Nominal is the daily-use default. Light, Moderate, and Heavy intentionally underclock the CPU more and can make the device feel laggy, especially on older hardware.");
     }
     if (s == SectionStatBar) {
-        return @"Live overlay. When enabled, StatBar keeps a SpringBoard RemoteCall session open. Refresh rate applies when Cyanide is minimized but the screen is still awake; StatBar pauses while the screen is locked or asleep.";
+        return CyanideLocalized(@"Live overlay. When enabled, StatBar keeps a SpringBoard RemoteCall session open. Refresh rate applies when Cyanide is minimized but the screen is still awake; StatBar pauses while the screen is locked or asleep.");
     }
     if (s == SectionNSBar) {
-        return @"Network speed overlay ported from d1y/cyanide-ios. When enabled, NSBar keeps a SpringBoard RemoteCall session open and refreshes roughly once per second.";
+        return CyanideLocalized(@"Network speed overlay ported from d1y/cyanide-ios. When enabled, NSBar keeps a SpringBoard RemoteCall session open and refreshes roughly once per second.");
     }
     if (s == SectionNiceBarLite) {
-        return @"Tap a box to choose what it shows. NiceBar Lite places plain text in the configured status-bar slots around the notch or Dynamic Island, including the bottom center position. Weather is fetched from your current location through Open-Meteo and follows the Celsius toggle.";
+        return CyanideLocalized(@"Tap a box to choose what it shows. NiceBar Lite places plain text in the configured status-bar slots around the notch or Dynamic Island, including the bottom center position. Weather is fetched from your current location through Open-Meteo and follows the Celsius toggle.");
     }
     if (s == SectionAxonLite) {
-        return @"RemoteCall-only Axon port. It uses a live app-side loop rather than substrate hooks, so it lasts for the active Cyanide SpringBoard session.";
+        return CyanideLocalized(@"RemoteCall-only Axon port. It uses a live app-side loop rather than substrate hooks, so it lasts for the active Cyanide SpringBoard session.");
     }
     if (s == SectionAppSwitcherGrid) {
-        return @"Runtime patch. It changes SpringBoard's app switcher style in memory, writes no system files, and a respring restores stock. Unsupported builds may glitch the app switcher or crash SpringBoard.";
+        return CyanideLocalized(@"Runtime patch. It changes SpringBoard's app switcher style in memory, writes no system files, and a respring restores stock. Unsupported builds may glitch the app switcher or crash SpringBoard.");
     }
     if (s == SectionFloatingDock) {
-        return @"SpringBoard's own iPad-style Dock with the App Library button, created in memory for the current SpringBoard session. Writes no system files; it turns on SpringBoard's \"App Library in Dock\" preference while active and off again when you turn the tweak off. Works together with Disable App Library: the App Library is then only in the Dock.\n\nPorted from hxhlb/cyanide (Banana).";
+        return CyanideLocalized(@"SpringBoard's own iPad-style Dock with the App Library button, created in memory for the current SpringBoard session. Writes no system files; it turns on SpringBoard's \"App Library in Dock\" preference while active and off again when you turn the tweak off. Works together with Disable App Library: the App Library is then only in the Dock.\n\nPorted from hxhlb/cyanide (Banana).");
     }
     if (s == SectionGravityLite) {
-        return @"RemoteCall-only core port of Julio Verne's Gravity. Activate applies UIDynamicAnimator gravity, collision, bounce, friction, optional dock physics, and accelerometer steering to SpringBoard icon snapshots right away; there is no Installer package. It can restore the icon layout or fire a manual explosion pulse while the SpringBoard session is active.\n\nNot included in this core port: Activator/Home-button hooks, drag gestures, automatic shake effects, and preference-daemon notifications.";
+        return CyanideLocalized(@"RemoteCall-only core port of Julio Verne's Gravity. Activate applies UIDynamicAnimator gravity, collision, bounce, friction, optional dock physics, and accelerometer steering to SpringBoard icon snapshots right away; there is no Installer package. It can restore the icon layout or fire a manual explosion pulse while the SpringBoard session is active.\n\nNot included in this core port: Activator/Home-button hooks, drag gestures, automatic shake effects, and preference-daemon notifications.");
     }
     if (s == SectionLocationSim) {
-        return @"Beta CoreLocation simulation. Requires Apple Maps installed and set up — Maps is the RemoteCall host process that drives the simulation.\n\nThis is a manual tool, not an installable package. Use Simulate Current Target to start; use Restore Real Location to stop simulation and return CoreLocation to the device's real providers. Each run opens the activity log and marks completion when the request returns.\n\nNot all apps respect the simulated location. Apps that use their own location validation or additional signals may ignore it.\n\nCredits: kolbicz for the RemoteCall/CLSimulationManager GPS spoofer prototype, and ezzuldinSt's LSpoof for picker/route references.\n\nWarning: this can affect more than maps. Location-tied system behavior, including time zone and date/time handling, may behave unexpectedly. Only use this if you know what you're doing.";
+        return CyanideLocalized(@"Beta CoreLocation simulation. Requires Apple Maps installed and set up — Maps is the RemoteCall host process that drives the simulation.\n\nThis is a manual tool, not an installable package. Use Simulate Current Target to start; use Restore Real Location to stop simulation and return CoreLocation to the device's real providers. Each run opens the activity log and marks completion when the request returns.\n\nNot all apps respect the simulated location. Apps that use their own location validation or additional signals may ignore it.\n\nCredits: kolbicz for the RemoteCall/CLSimulationManager GPS spoofer prototype, and ezzuldinSt's LSpoof for picker/route references.\n\nWarning: this can affect more than maps. Location-tied system behavior, including time zone and date/time handling, may behave unexpectedly. Only use this if you know what you're doing.");
     }
     if (s == SectionThemer) {
-        return @"Legacy icon theme engine settings.\n\n"
+        return CyanideLocalized(@"Legacy icon theme engine settings.\n\n"
                @"Pick a theme before running the icon theme engine.\n\n"
                @"Compatibility: when Dynamic Stage Lite is enabled, live icon repair is paused to avoid SpringBoard resprings. The selected theme still applies once.\n\n"
-               @"Custom themes can be a folder of PNG files named by bundle ID, such as com.apple.mobilesafari.png, or a binary plist mapping bundle IDs to PNG data. Import copies the theme into Cyanide's Documents/Themes folder. Theme Format Guide includes examples and plist exports.";
+               @"Custom themes can be a folder of PNG files named by bundle ID, such as com.apple.mobilesafari.png, or a binary plist mapping bundle IDs to PNG data. Import copies the theme into Cyanide's Documents/Themes folder. Theme Format Guide includes examples and plist exports.");
     }
     if (s == SectionSnowBoardLite) {
-        return @"SnowBoard/IconBundles importer ported from d1y/cyanide-ios. Folder imports are copied into Cyanide's Documents/SnowBoardLite library and applied through the existing icon replacement pipeline.\n\nThe import copies theme assets into Cyanide's local storage so the original theme in Files is not changed.\n\nCompatibility: SnowBoard Lite keeps live icon repair active and reuses the SpringBoard RemoteCall channel between repair ticks. Re-run it after a respring if icons reset.";
+        return CyanideLocalized(@"SnowBoard/IconBundles importer ported from d1y/cyanide-ios. Folder imports are copied into Cyanide's Documents/SnowBoardLite library and applied through the existing icon replacement pipeline.\n\nThe import copies theme assets into Cyanide's local storage so the original theme in Files is not changed.\n\nCompatibility: SnowBoard Lite keeps live icon repair active and reuses the SpringBoard RemoteCall channel between repair ticks. Re-run it after a respring if icons reset.");
     }
     if (s == SectionLiveWP) {
-        return @"Video wallpaper ported from d1y/cyanide-ios. Select an MP4, MOV, or M4V; Cyanide copies it into Documents/LiveWP and plays it in SpringBoard while the RemoteCall session stays alive.";
+        return CyanideLocalized(@"Video wallpaper ported from d1y/cyanide-ios. Select an MP4, MOV, or M4V; Cyanide copies it into Documents/LiveWP and plays it in SpringBoard while the RemoteCall session stays alive.");
     }
     if (s == SectionPasscodeTheme) {
-        return @"Replaces the Lock Screen keypad artwork with a style you import here. Every write is verified, and each keypad original is saved before the first change so Restore Original Digits can put the stock art back. Run the chain at least once first so kernel access is active. Lock and unlock (or respring) to see the change; touch and hold Import Originals to erase the saved originals. Reinstalling Cyanide also deletes them, so export them first.\n\nCredits: ruter and neonmodder123 (Lara), leonardob8777-bit (Eagle), Cyanide port by FleetingDreamso.";
+        return CyanideLocalized(@"Replaces the Lock Screen keypad artwork with a style you import here. Every write is verified, and each keypad original is saved before the first change so Restore Original Digits can put the stock art back. Run the chain at least once first so kernel access is active. Lock and unlock (or respring) to see the change; touch and hold Import Originals to erase the saved originals. Reinstalling Cyanide also deletes them, so export them first.\n\nCredits: ruter and neonmodder123 (Lara), leonardob8777-bit (Eagle), Cyanide port by FleetingDreamso.");
     }
     return nil;
 }
@@ -18754,7 +18758,7 @@ static NSString *settings_bundle_row_unavailable(NSDictionary *row)
     for (NSUInteger i = 0; i < lines.count; i++) {
         if (i > 0) [body appendAttributedString:[[NSAttributedString alloc] initWithString:@"\n"]];
         [body appendAttributedString:[[NSAttributedString alloc] initWithString:@"›  " attributes:dotAttrs]];
-        [body appendAttributedString:[[NSAttributedString alloc] initWithString:lines[i] attributes:bulletAttrs]];
+        [body appendAttributedString:[[NSAttributedString alloc] initWithString:CyanideLocalized(lines[i]) attributes:bulletAttrs]];
     }
 
     UILabel *bodyLabel = [[UILabel alloc] init];
@@ -19134,10 +19138,10 @@ static NSString *settings_bundle_row_unavailable(NSDictionary *row)
                                       remaining:(NSInteger)remaining
 {
     NSString *warning = [NSString stringWithFormat:
-        @"This erases %lu saved original(s) covering %lu digit(s). Restore Original Digits will not be able to put the stock keypad art back afterwards — use Export Originals first if you want to keep a copy.",
+        CyanideLocalized(@"This erases %lu saved original(s) covering %lu digit(s). Restore Original Digits will not be able to put the stock keypad art back afterwards — use Export Originals first if you want to keep a copy."),
         (unsigned long)backups, (unsigned long)digits];
     if (remaining <= 0) return warning;
-    return [NSString stringWithFormat:@"Delete becomes available in %lds…\n\n%@", (long)remaining, warning];
+    return [NSString stringWithFormat:CyanideLocalized(@"Delete becomes available in %lds…\n\n%@"), (long)remaining, warning];
 }
 
 - (void)presentPasscodeBackupDeletion
@@ -19276,8 +19280,8 @@ static NSString *settings_bundle_row_unavailable(NSDictionary *row)
                 NSString *why = progress.isCancelled ? @"cancelled" :
                     (unzipError.localizedDescription ?: @"not a readable archive");
                 log_user("[PASSCODE] Could not open selected archive: %s\n", why.UTF8String);
-                [unzipFailures addObject:[NSString stringWithFormat:@"Archive %lu — %@",
-                                          (unsigned long)unzipFailures.count + 1, why]];
+                [unzipFailures addObject:[NSString stringWithFormat:CyanideLocalized(@"Archive %lu — %@"),
+                                          (unsigned long)unzipFailures.count + 1, CyanideLocalized(why)]];
             }
             progress.completedUnitCount += 1;
         }
@@ -19316,25 +19320,25 @@ static NSString *settings_bundle_row_unavailable(NSDictionary *row)
                     (unsigned long)skipped];
             } else {
                 NSMutableArray<NSString *> *parts = [NSMutableArray array];
-                [parts addObject:[NSString stringWithFormat:@"Imported %lu original(s).", (unsigned long)added]];
+                [parts addObject:[NSString stringWithFormat:CyanideLocalized(@"Imported %lu original(s)."), (unsigned long)added]];
                 if (skipped > 0) {
-                    [parts addObject:[NSString stringWithFormat:@"%lu were already present and were kept.",
+                    [parts addObject:[NSString stringWithFormat:CyanideLocalized(@"%lu were already present and were kept."),
                                                                 (unsigned long)skipped]];
                 }
                 if (failed > 0) {
-                    [parts addObject:[NSString stringWithFormat:@"%lu could not be copied or verified.",
+                    [parts addObject:[NSString stringWithFormat:CyanideLocalized(@"%lu could not be copied or verified."),
                                                                 (unsigned long)failed]];
                 }
                 if (unusable > 0) {
                     [parts addObject:[NSString stringWithFormat:
-                        @"%lu cannot be matched to keypad files, so Restore Original Digits can't write them back.",
+                        CyanideLocalized(@"%lu cannot be matched to keypad files, so Restore Original Digits can't write them back."),
                         (unsigned long)unusable]];
                 }
                 if (unzipFailures.count > 0) {
-                    [parts addObject:[NSString stringWithFormat:@"%lu archive(s) could not be opened.",
+                    [parts addObject:[NSString stringWithFormat:CyanideLocalized(@"%lu archive(s) could not be opened."),
                                                                 (unsigned long)unzipFailures.count]];
                 }
-                [parts addObject:@"Tap Restore Original Digits to write the imported originals back."];
+                [parts addObject:CyanideLocalized(@"Tap Restore Original Digits to write the imported originals back.")];
                 message = [parts componentsJoinedByString:@"\n\n"];
             }
 
@@ -20308,30 +20312,30 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     switch ((NiceBarLiteContentKind)kind) {
         case NiceBarLiteContentCustomText: {
             NSString *text = [d stringForKey:settings_nicebar_key(kSettingsNiceBarLiteSlotTextPrefix, slot)] ?: @"";
-            return text.length ? text : @"Text";
+            return text.length ? text : CyanideLocalized(@"Text");
         }
         case NiceBarLiteContentSystem: {
             NSInteger item = [d integerForKey:settings_nicebar_key(kSettingsNiceBarLiteSlotSystemPrefix, slot)];
             if (item == NiceBarLiteSystemThermalState) {
                 NSString *language = [d stringForKey:settings_nicebar_key(kSettingsNiceBarLiteSlotSystemLanguagePrefix, slot)] ?: @"en";
                 return [NSString stringWithFormat:@"%@ · %@",
-                        settings_nicebar_system_name(item),
-                        CyanideNiceBarSystemLanguageName(language)];
+                        CyanideLocalized(settings_nicebar_system_name(item)),
+                        CyanideLocalized(CyanideNiceBarSystemLanguageName(language))];
             }
-            return settings_nicebar_system_name(item);
+            return CyanideLocalized(settings_nicebar_system_name(item));
         }
         case NiceBarLiteContentTimeFormat: {
             NSString *format = [d stringForKey:settings_nicebar_key(kSettingsNiceBarLiteSlotTimePrefix, slot)] ?: @"HH:mm";
-            return CyanideNiceBarTimeFormatName(format);
+            return CyanideLocalized(CyanideNiceBarTimeFormatName(format));
         }
         case NiceBarLiteContentWeather: {
             NSString *text = settings_nicebar_weather_text_for_slot(d, slot);
             return text.length ? text : @"Weather --";
         }
         case NiceBarLiteContentOff:
-            return @"Hidden";
+            return CyanideLocalized(@"Hidden");
     }
-    return @"Hidden";
+    return CyanideLocalized(@"Hidden");
 }
 
 - (UIButton *)nicebarSlotButton:(NSInteger)slot
@@ -20353,11 +20357,11 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     [button addTarget:self action:@selector(nicebarSlotButtonTapped:) forControlEvents:UIControlEventTouchUpInside];
 
     NSString *title = [NSString stringWithFormat:@"%@\n%@\n%@",
-                       settings_nicebar_slot_name(slot),
-                       settings_nicebar_kind_name(kind),
+                       CyanideLocalized(settings_nicebar_slot_name(slot)),
+                       CyanideLocalized(settings_nicebar_kind_name(kind)),
                        [self nicebarSubtitleForSlot:slot]];
     [button setTitle:title forState:UIControlStateNormal];
-    button.accessibilityLabel = [NSString stringWithFormat:@"%@ %@", settings_nicebar_slot_name(slot), [self nicebarSubtitleForSlot:slot]];
+    button.accessibilityLabel = [NSString stringWithFormat:@"%@ %@", CyanideLocalized(settings_nicebar_slot_name(slot)), [self nicebarSubtitleForSlot:slot]];
     return button;
 }
 
@@ -20416,7 +20420,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 {
     NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
     NSString *key = settings_nicebar_key(kSettingsNiceBarLiteSlotTextPrefix, slot);
-    UIAlertController *ac = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"%@ Text", settings_nicebar_slot_name(slot)]
+    UIAlertController *ac = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:CyanideLocalized(@"%@ Text"), CyanideLocalized(settings_nicebar_slot_name(slot))]
                                                                  message:nil
                                                           preferredStyle:UIAlertControllerStyleAlert];
     [ac addTextFieldWithConfigurationHandler:^(UITextField *field) {
@@ -20464,7 +20468,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     NSString *selectedFormat = [d stringForKey:settings_nicebar_key(kSettingsNiceBarLiteSlotTimePrefix, slot)] ?: @"HH:mm";
     __weak typeof(self) weakSelf = self;
     CyanideNiceBarTimePresetPickerViewController *picker =
-        [[CyanideNiceBarTimePresetPickerViewController alloc] initWithSlotTitle:[NSString stringWithFormat:@"%@ Date / Time", settings_nicebar_slot_name(slot)]
+        [[CyanideNiceBarTimePresetPickerViewController alloc] initWithSlotTitle:[NSString stringWithFormat:CyanideLocalized(@"%@ Date / Time"), CyanideLocalized(settings_nicebar_slot_name(slot))]
                                                                  selectedFormat:selectedFormat
                                                                       selection:^(NSString *format) {
         [weakSelf nicebarSetTimeFormat:format forSlot:slot];
@@ -20513,7 +20517,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
 - (void)presentNiceBarWeatherLanguagePickerForSlot:(NSInteger)slot
 {
     if (slot < 0 || slot >= NiceBarLiteSlotCount) return;
-    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"%@ Weather", settings_nicebar_slot_name(slot)]
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:CyanideLocalized(@"%@ Weather"), CyanideLocalized(settings_nicebar_slot_name(slot))]
                                                                    message:@"Choose the weather display language."
                                                             preferredStyle:UIAlertControllerStyleActionSheet];
     [sheet addAction:[UIAlertAction actionWithTitle:@"English" style:UIAlertActionStyleDefault handler:^(UIAlertAction *_) {
@@ -20534,7 +20538,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     NSString *selectedLanguage = [d stringForKey:settings_nicebar_key(kSettingsNiceBarLiteSlotSystemLanguagePrefix, slot)] ?: @"en";
     __weak typeof(self) weakSelf = self;
     CyanideNiceBarSystemItemPickerViewController *picker =
-        [[CyanideNiceBarSystemItemPickerViewController alloc] initWithSlotTitle:[NSString stringWithFormat:@"%@ System Item", settings_nicebar_slot_name(slot)]
+        [[CyanideNiceBarSystemItemPickerViewController alloc] initWithSlotTitle:[NSString stringWithFormat:CyanideLocalized(@"%@ System Item"), CyanideLocalized(settings_nicebar_slot_name(slot))]
                                                                    selectedItem:selectedItem
                                                                selectedLanguage:selectedLanguage
                                                                       selection:^(NSInteger item, NSString *language) {
@@ -20766,7 +20770,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     NSString *logPath = log_most_recent_session_path();
     NSString *text;
     if (!logPath) {
-        text = @"No log yet. Run a chain at least once.";
+        text = CyanideLocalized(@"No log yet. Run a chain at least once.");
     } else {
         NSError *err = nil;
         NSData *raw = [NSData dataWithContentsOfFile:logPath options:NSDataReadingMappedIfSafe error:&err];
@@ -20777,7 +20781,8 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
             text = [[NSString alloc] initWithData:raw encoding:NSUTF8StringEncoding]
                 ?: [[NSString alloc] initWithData:raw encoding:NSISOLatin1StringEncoding];
         }
-        if (!text) text = [NSString stringWithFormat:@"Failed to read log: %@", err.localizedDescription ?: @"unreadable file"];
+        if (!text) text = [NSString stringWithFormat:CyanideLocalized(@"Failed to read log: %@"),
+                          err.localizedDescription ?: CyanideLocalized(@"unreadable file")];
     }
 
     UIViewController *vc = [[UIViewController alloc] init];
@@ -21221,12 +21226,12 @@ void cyanide_present_contact(UIViewController *host)
         BOOL stepperEnabled = supported && ![row[@"disabled"] boolValue];
         cell.textLabel.textColor = stepperEnabled ? UIColor.labelColor : UIColor.tertiaryLabelColor;
         NSInteger value = [d integerForKey:row[@"key"]];
-        NSString *combined = [NSString stringWithFormat:@"%@: %ld", row[@"title"], (long)value];
+        NSString *combined = [NSString stringWithFormat:CyanideLocalized(@"%@: %ld"), CyanideLocalized(row[@"title"]), (long)value];
         NSString *subtitle = row[@"subtitle"];
         if (subtitle.length > 0) {
             UIListContentConfiguration *config = [UIListContentConfiguration cellConfiguration];
             config.text = combined;
-            config.secondaryText = subtitle;
+            config.secondaryText = CyanideLocalized(subtitle);
             config.textToSecondaryTextVerticalPadding = 3;
             config.textProperties.color = stepperEnabled ? UIColor.labelColor : UIColor.tertiaryLabelColor;
             config.secondaryTextProperties.color = stepperEnabled ? UIColor.secondaryLabelColor : UIColor.tertiaryLabelColor;
@@ -21263,7 +21268,7 @@ void cyanide_present_contact(UIViewController *host)
 
         double value = settings_number_row_current_value(row, d);
         NSString *valueText = settings_number_row_value_string(row, value, YES);
-        cell.textLabel.text = [NSString stringWithFormat:@"%@: %@", row[@"title"], valueText];
+        cell.textLabel.text = [NSString stringWithFormat:CyanideLocalized(@"%@: %@"), CyanideLocalized(row[@"title"]), valueText];
         cell.textLabel.textAlignment = NSTextAlignmentNatural;
         cell.textLabel.textColor = supported ? UIColor.labelColor : UIColor.tertiaryLabelColor;
         cell.detailTextLabel.text = row[@"subtitle"] ?: @"Tap to enter an exact value.";
@@ -21465,8 +21470,8 @@ void cyanide_present_contact(UIViewController *host)
         config.text = row[@"title"];
         config.textProperties.font = [UIFont systemFontOfSize:17.0 weight:UIFontWeightSemibold];
         config.secondaryText = active
-            ? [NSString stringWithFormat:@"%@ · Active", row[@"subtitle"]]
-            : row[@"subtitle"];
+            ? [NSString stringWithFormat:CyanideLocalized(@"%@ · Active"), CyanideLocalized(row[@"subtitle"])]
+            : CyanideLocalized(row[@"subtitle"]);
         config.secondaryTextProperties.color = active ? UIColor.systemGreenColor : UIColor.secondaryLabelColor;
         config.textToSecondaryTextVerticalPadding = 2.0;
         NSDirectionalEdgeInsets m = config.directionalLayoutMargins;
@@ -21484,11 +21489,11 @@ void cyanide_present_contact(UIViewController *host)
         config.imageProperties.reservedLayoutSize = CGSizeMake(36.0, 36.0);
         config.imageProperties.maximumSize = CGSizeMake(36.0, 36.0);
         config.imageToTextPadding = 14.0;
-        config.text = @"No tweak loaded";
+        config.text = CyanideLocalized(@"No tweak loaded");
         config.textProperties.font = [UIFont systemFontOfSize:17.0 weight:UIFontWeightMedium];
         config.textProperties.color = UIColor.tertiaryLabelColor;
-        config.secondaryText = repotweaks_sources_enabled() ? @"Select a .js file or install from Sources"
-                                                            : @"Select a .js file to run";
+        config.secondaryText = repotweaks_sources_enabled() ? CyanideLocalized(@"Select a .js file or install from Sources")
+                                                            : CyanideLocalized(@"Select a .js file to run");
         config.secondaryTextProperties.color = UIColor.tertiaryLabelColor;
         config.textToSecondaryTextVerticalPadding = 2.0;
         NSDirectionalEdgeInsets m = config.directionalLayoutMargins;
@@ -21654,8 +21659,8 @@ void cyanide_present_contact(UIViewController *host)
     NSString *subtitle = row[@"subtitle"];
     if (subtitle.length > 0) {
         UIListContentConfiguration *config = [UIListContentConfiguration cellConfiguration];
-        config.text = row[@"title"];
-        config.secondaryText = subtitle;
+        config.text = CyanideLocalized(row[@"title"]);
+        config.secondaryText = CyanideLocalized(subtitle);
         config.textToSecondaryTextVerticalPadding = 3;
         config.textProperties.color = rowEnabled ? UIColor.labelColor : UIColor.tertiaryLabelColor;
         config.secondaryTextProperties.color = rowEnabled ? UIColor.secondaryLabelColor : UIColor.tertiaryLabelColor;
@@ -21723,7 +21728,7 @@ void cyanide_present_contact(UIViewController *host)
             BOOL ok = work();
             log_session_finish(logSession);
             settings_post_actions_complete_async(ok, ok ? successText
-                : [NSString stringWithFormat:@"%@ failed. Check the log.", name]);
+                : [NSString stringWithFormat:CyanideLocalized(@"%@ failed. Check the log."), CyanideLocalized(name)]);
             dispatch_async(dispatch_get_main_queue(), endTask);
         });
     }];
@@ -21940,11 +21945,11 @@ void cyanide_present_contact(UIViewController *host)
     double current = settings_number_row_current_value(row, d);
     NSString *minText = settings_number_row_value_string(row, [row[@"min"] doubleValue], YES);
     NSString *maxText = settings_number_row_value_string(row, [row[@"max"] doubleValue], YES);
-    NSString *message = [NSString stringWithFormat:@"Enter %@ to %@.%@%@",
+    NSString *message = [NSString stringWithFormat:CyanideLocalized(@"Enter %@ to %@.%@%@"),
                          minText,
                          maxText,
                          [row[@"subtitle"] length] > 0 ? @"\n\n" : @"",
-                         row[@"subtitle"] ?: @""];
+                         CyanideLocalized(row[@"subtitle"] ?: @"")];
 
     UIAlertController *ac = [UIAlertController
         alertControllerWithTitle:row[@"title"]
@@ -22671,7 +22676,7 @@ void cyanide_present_contact(UIViewController *host)
     while (v && ![v isKindOfClass:UITableViewCell.class]) v = v.superview;
     UITableViewCell *cell = (UITableViewCell *)v;
     if (cell) {
-        NSString *combined = [NSString stringWithFormat:@"%@: %ld", row[@"title"], (long)value];
+        NSString *combined = [NSString stringWithFormat:CyanideLocalized(@"%@: %ld"), CyanideLocalized(row[@"title"]), (long)value];
         NSString *subtitle = row[@"subtitle"];
         if (subtitle.length > 0 && [cell.contentConfiguration isKindOfClass:UIListContentConfiguration.class]) {
             UIListContentConfiguration *config = (UIListContentConfiguration *)[(id<NSCopying>)cell.contentConfiguration copyWithZone:nil];
