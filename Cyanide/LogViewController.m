@@ -17,6 +17,26 @@
 @implementation LogSheetBottomFill
 @end
 
+static UIView *log_sheet_bottom_fill(UIView *frame)
+{
+    for (UIView *view in frame.subviews)
+        if ([view isKindOfClass:LogSheetBottomFill.class]) return view;
+    return nil;
+}
+
+void log_restore_sheet(UIViewController *screen)
+{
+    UIViewController *presented = screen.navigationController ?: screen;
+    if (!presented.presentingViewController) return;
+    UIPresentationController *sheet = presented.presentationController;
+    if (@available(iOS 17.0, *)) {
+        [sheet.traitOverrides removeTrait:UITraitUserInterfaceStyle.class];
+    } else {
+        sheet.overrideTraitCollection = nil;
+    }
+    [log_sheet_bottom_fill(sheet.presentedView) removeFromSuperview];
+}
+
 void log_use_dark_sheet(UIViewController *screen, UIColor *bottomColor)
 {
     UIViewController *presented = screen.navigationController ?: screen;
@@ -35,9 +55,7 @@ void log_use_dark_sheet(UIViewController *screen, UIColor *bottomColor)
     // the content inside it is cut to the rounded corners.
     UIView *frame = sheet.presentedView;
     if (!frame || frame == presented.view) return;
-    UIView *fill = nil;
-    for (UIView *view in frame.subviews)
-        if ([view isKindOfClass:LogSheetBottomFill.class]) fill = view;
+    UIView *fill = log_sheet_bottom_fill(frame);
     if (!fill) {
         // Taller than the corners, and past the bottom edge for when the sheet
         // is pulled up.

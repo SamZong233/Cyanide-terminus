@@ -16920,12 +16920,14 @@ static NSUInteger settings_tab_index_for_title(UITabBarController *tab, NSString
 
 - (void)selectBottomTabNamed:(NSString *)title
 {
-    UITabBarController *tab = self.tabBarController;
+    // In the queue's sheet, the tabs are behind it.
+    UITabBarController *tab = self.tabBarController ?: (UITabBarController *)self.navigationController.presentingViewController;
     if (![tab isKindOfClass:UITabBarController.class]) return;
     for (NSUInteger i = 0; i < tab.viewControllers.count; i++) {
         UIViewController *vc = tab.viewControllers[i];
         if (CyanideStringMatchesEnglish(vc.tabBarItem.title, title)) {
             tab.selectedIndex = i;
+            if (tab != self.tabBarController) [tab dismissViewControllerAnimated:YES completion:nil];
             return;
         }
     }

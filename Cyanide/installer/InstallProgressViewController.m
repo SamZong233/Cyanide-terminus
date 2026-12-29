@@ -5,7 +5,7 @@
 
 #import "InstallProgressViewController.h"
 #import "PackageQueue.h"
-#import "QueueReviewViewController.h"
+#import "CYIconBadge.h"
 #import "../SettingsViewController.h"
 #import "../LogTextView.h"
 #import "../LogViewController.h"
@@ -20,7 +20,7 @@
 @property (nonatomic, strong) UIBarButtonItem *hideOrDoneButton;
 @property (nonatomic, strong) UIButton *retryButton;
 @property (nonatomic, strong) NSLayoutConstraint *retryButtonWidth;
-@property (nonatomic, assign) BOOL completed;
+@property (nonatomic, readwrite, assign) BOOL completed;
 @property (nonatomic, assign) BOOL needsRestart;
 @property (nonatomic, assign) BOOL needsReopen;
 @property (nonatomic, assign) BOOL didPromptForHideHomeBarRespring;
@@ -35,6 +35,8 @@
     UIColor *bg = [UIColor colorWithRed:0.04 green:0.05 blue:0.07 alpha:1.0];
     self.view.backgroundColor = bg;
     self.title = @"Activity";
+    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
+    self.navigationItem.hidesBackButton = YES;
     self.modalInPresentation = NO;
 
     self.bannerLabel = [[UILabel alloc] init];
@@ -334,25 +336,16 @@
 
 - (void)didTapDone
 {
-    UIViewController *presenter = self.presentingViewController;
-    UINavigationController *nav = [presenter isKindOfClass:UINavigationController.class]
-        ? (UINavigationController *)presenter
-        : presenter.navigationController;
-    [self dismissViewControllerAnimated:YES completion:^{
-        if (!nav) return;
-        if (self.keepsQueueOpen && [PackageQueue sharedQueue].pendingCount > 0) return;
-        NSMutableArray<__kindof UIViewController *> *stack = [nav.viewControllers mutableCopy];
-        NSInteger removed = 0;
-        for (NSInteger i = (NSInteger)stack.count - 1; i >= 0; i--) {
-            if ([stack[i] isKindOfClass:QueueReviewViewController.class]) {
-                [stack removeObjectAtIndex:i];
-                removed++;
-            }
-        }
-        if (removed > 0) {
-            [nav setViewControllers:stack animated:YES];
-        }
-    }];
+    UINavigationController *nav = self.navigationController;
+    if (self.completed && nav.viewControllers.firstObject != self &&
+        self.keepsQueueOpen && [PackageQueue sharedQueue].pendingCount > 0) {
+        CYFadeToChanges(nav.view, ^{
+            log_restore_sheet(self);
+            [nav popViewControllerAnimated:NO];
+        }, nil);
+        return;
+    }
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
 @end

@@ -17,3 +17,5 @@
 // Makes the sheet dark and fills its bottom corners with `bottomColor`. Call
 // from viewWillLayoutSubviews; does nothing outside a sheet.
 void log_use_dark_sheet(UIViewController *screen, UIColor *bottomColor);
+// Undoes it, for a sheet that goes on with another screen.
+void log_restore_sheet(UIViewController *screen);

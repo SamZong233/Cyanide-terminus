@@ -10,6 +10,7 @@
 #import "InstallProgressViewController.h"
 #import "PackageDetailViewController.h"
 #import "../LogTextView.h"
+#import "../LogViewController.h"
 #import "../Localization/CyanideLanguage.h"
 #import "../SettingsViewController.h"
 #import "../tweaks/RepoTweaks.h"
@@ -42,6 +43,12 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
 {
     [super viewDidLoad];
     self.title = @"Queue";
+    __weak typeof(self) weakSelf = self;
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc]
+        initWithBarButtonSystemItem:UIBarButtonSystemItemClose
+                      primaryAction:[UIAction actionWithHandler:^(UIAction *_) {
+        [weakSelf dismissViewControllerAnimated:YES completion:nil];
+    }]];
     self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
 
     self.tableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStyleInsetGrouped];
@@ -64,7 +71,7 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
     [self.view addSubview:self.emptyLabel];
 
     [NSLayoutConstraint activateConstraints:@[
-        [self.tableView.topAnchor      constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor],
+        [self.tableView.topAnchor      constraintEqualToAnchor:self.view.topAnchor],
         [self.tableView.leadingAnchor  constraintEqualToAnchor:self.view.leadingAnchor],
         [self.tableView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
         [self.tableView.bottomAnchor   constraintEqualToAnchor:footer.topAnchor],
@@ -505,16 +512,25 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
     }
     InstallProgressViewController *vc = [[InstallProgressViewController alloc] init];
     vc.keepsQueueOpen = YES;
-    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
-    nav.modalPresentationStyle = UIModalPresentationAutomatic;
-    [self presentViewController:nav animated:YES completion:^{
+    [self continueWithProgress:vc commit:^BOOL{
         log_user("[INSTALLER] ── Applying only %s ──\n", pkg.name.UTF8String);
-        if (![[PackageQueue sharedQueue] commitOnlyPackage:pkg]) {
-            [nav dismissViewControllerAnimated:YES completion:^{
-                [self presentInstallStillRunningAlert];
-            }];
-        }
+        return [[PackageQueue sharedQueue] commitOnlyPackage:pkg];
     }];
+}
+
+// The run takes the place of the queue in the same sheet.
+- (void)continueWithProgress:(InstallProgressViewController *)progress commit:(BOOL (^)(void))commit
+{
+    UINavigationController *nav = self.navigationController;
+    if (nav.topViewController != self) return;
+    CYFadeToChanges(nav.view, ^{ [nav pushViewController:progress animated:NO]; }, ^{
+        if (commit()) return;
+        // Lost a race with another commit: don't leave a progress screen
+        // spinning for a run it isn't attached to.
+        log_restore_sheet(progress);
+        [nav popToViewController:self animated:NO];
+        [self presentInstallStillRunningAlert];
+    });
 }
 
 // A tweak with its own settings opens them; one without opens its package
@@ -585,17 +601,9 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
 
     InstallProgressViewController *vc = [[InstallProgressViewController alloc] init];
     vc.promptsForHideHomeBarRespring = includesHideHomeBar;
-    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
-    nav.modalPresentationStyle = UIModalPresentationAutomatic;
-    [self presentViewController:nav animated:YES completion:^{
+    [self continueWithProgress:vc commit:^BOOL{
         log_user("[INSTALLER] ── Applying %ld pending change(s) ──\n", (long)count);
-        if (![[PackageQueue sharedQueue] commit]) {
-            // Lost a race with another commit: don't leave a progress
-            // screen spinning for a run it isn't attached to.
-            [nav dismissViewControllerAnimated:YES completion:^{
-                [self presentInstallStillRunningAlert];
-            }];
-        }
+        return [[PackageQueue sharedQueue] commit];
     }];
 }
 
@@ -617,6 +625,7 @@ static BOOL QueuePackageIsHideHomeBar(Package *pkg)
     [ac addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
     [ac addAction:[UIAlertAction actionWithTitle:@"Clear" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *_) {
         [[PackageQueue sharedQueue] clear];
+        [self dismissViewControllerAnimated:YES completion:nil];
     }]];
     [self presentViewController:ac animated:YES completion:nil];
 }

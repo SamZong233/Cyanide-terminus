@@ -125,6 +125,22 @@ UIButtonConfiguration *CYMainButtonConfiguration(NSString *title, BOOL floating)
     return config;
 }
 
+
+void CYFadeToChanges(UIView *view, void (NS_NOESCAPE ^changes)(void), void (^completion)(void))
+{
+    UIView *picture = [view snapshotViewAfterScreenUpdates:NO];
+    [UIView performWithoutAnimation:^{
+        changes();
+        [view layoutIfNeeded];
+        picture.frame = view.bounds;
+        if (picture) [view addSubview:picture];
+    }];
+    [UIView animateWithDuration:0.3 animations:^{ picture.alpha = 0.0; } completion:^(BOOL finished) {
+        [picture removeFromSuperview];
+        if (completion) completion();
+    }];
+}
+
 @implementation CYNavigationBar {
     BOOL _cyCapturedDefaultMargins;
     NSDirectionalEdgeInsets _cyDefaultMargins;

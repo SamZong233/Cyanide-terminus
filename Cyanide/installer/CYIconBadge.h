@@ -24,6 +24,11 @@ extern const CGFloat kCYMainButtonHeight;
 UIColor *CYMainButtonTextColor(void);   // on the app's color, which is a bright one in dark mode
 UIButtonConfiguration *CYMainButtonConfiguration(NSString *_Nullable title, BOOL floating);
 
+// For a change of a whole screen: a picture of how `view` looked fades out over
+// the changes. They are laid out before, so nothing in them flies into place,
+// as it does when a new screen gets its first layout inside an animation.
+void CYFadeToChanges(UIView *view, void (NS_NOESCAPE ^changes)(void), void (^_Nullable completion)(void));
+
 // Navigation bar that widens the content inset on root (tab) screens so the
 // large title and the integrated search bar line up with the app's inset-grouped
 // cards, consistently across every tab. It uses ONLY the public
