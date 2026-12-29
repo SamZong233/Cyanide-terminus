@@ -145,7 +145,6 @@ static void daemons_invalidate_snapshot(NSDictionary * __strong *disabled,
 {
     [super viewDidLoad];
     self.title = self.group.title;
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
 }
 
 - (void)viewWillAppear:(BOOL)animated
@@ -232,7 +231,6 @@ static void daemons_invalidate_snapshot(NSDictionary * __strong *disabled,
 {
     [super viewDidLoad];
     self.title = @"Daemon Manager";
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
     self.staged = [NSMutableDictionary dictionary];
     self.navigationItem.rightBarButtonItem =
         [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemSave

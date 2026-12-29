@@ -4,6 +4,7 @@
 //
 
 #import "FileBrowserViewController.h"
+#import "installer/CYIconBadge.h"
 #import "SettingsViewController.h"
 #import "kexploit/kernel_session.h"
 #import "kexploit/terminus_sbx.h"
@@ -1261,7 +1262,6 @@ static const NSUInteger kFBMaxHexBytes = 64 * 1024;
 {
     [super viewDidLoad];
     CyanideDisplayVerbatim(^{ self.title = self.entry.name; });
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.view.backgroundColor = UIColor.systemBackgroundColor;
 
     self.modeControl = [[UISegmentedControl alloc] initWithItems:@[ @"Text", @"Image", @"Hex", @"Info" ]];
@@ -1283,9 +1283,10 @@ static const NSUInteger kFBMaxHexBytes = 64 * 1024;
 
     UILayoutGuide *g = self.view.safeAreaLayoutGuide;
     for (UIView *v in @[ self.textView, self.imageView ]) {
+        BOOL scrolls = v == self.textView;   // and goes on under the bars
         [NSLayoutConstraint activateConstraints:@[
-            [v.topAnchor constraintEqualToAnchor:g.topAnchor],
-            [v.bottomAnchor constraintEqualToAnchor:g.bottomAnchor],
+            [v.topAnchor constraintEqualToAnchor:scrolls ? self.view.topAnchor : g.topAnchor],
+            [v.bottomAnchor constraintEqualToAnchor:scrolls ? self.view.bottomAnchor : g.bottomAnchor],
             [v.leadingAnchor constraintEqualToAnchor:g.leadingAnchor constant:8],
             [v.trailingAnchor constraintEqualToAnchor:g.trailingAnchor constant:-8],
         ]];
@@ -2162,7 +2163,6 @@ static const NSUInteger kFBMaxImageBytes = 64 * 1024 * 1024;
 {
     [super viewDidLoad];
     CyanideDisplayVerbatim(^{ self.title = _path.lastPathComponent; });
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.view.backgroundColor = UIColor.systemBackgroundColor;
     _scroll = [[UIScrollView alloc] initWithFrame:self.view.bounds];
     _scroll.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
@@ -2411,7 +2411,7 @@ static void fb_show_folder_size(UIViewController *host, NSString *path)
                 if (h.navigationController) {
                     [h.navigationController pushViewController:result animated:YES];
                 } else {
-                    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:result];
+                    UINavigationController *nav = [[CYNavigationController alloc] initWithRootViewController:result];
                     [h presentViewController:nav animated:YES completion:nil];
                 }
             };
@@ -2459,7 +2459,6 @@ static const NSUInteger kFBSizeShownItems = 100;
     [super viewDidLoad];
     CyanideDisplayVerbatim(^{ self.title = _path.lastPathComponent.length ? _path.lastPathComponent : _path; });
     self.navigationItem.prompt = _path;
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.navigationItem.rightBarButtonItem =
         [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"doc.on.doc"]
                                          style:UIBarButtonItemStylePlain target:self action:@selector(copyResult)];
@@ -2695,7 +2694,6 @@ static const NSUInteger kFBSizeShownItems = 100;
     if ([self.path isEqualToString:@"/"]) self.title = @"File Browser";
     else CyanideDisplayVerbatim(^{ self.title = self.path.lastPathComponent; });
     self.navigationItem.prompt = self.path;
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
 
     self.searchCtrl = [[UISearchController alloc] initWithSearchResultsController:nil];
     self.searchCtrl.searchResultsUpdater = self;

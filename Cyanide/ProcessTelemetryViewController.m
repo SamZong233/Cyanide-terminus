@@ -278,7 +278,6 @@ typedef NS_ENUM(NSInteger, CNProcSort) {
 {
     [super viewDidLoad];
     self.title = @"Process Viewer";
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
     self.allProcesses = @[];
     self.visibleProcesses = @[];
     self.filter = @"";
@@ -814,7 +813,6 @@ typedef NS_ENUM(NSInteger, CNProcSort) {
 {
     [super viewDidLoad];
     self.title = self.process.displayName;
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.tableView.rowHeight = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight = 56;
 

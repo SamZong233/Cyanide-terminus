@@ -39,7 +39,6 @@ typedef NS_ENUM(NSInteger, TDSection) {
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeNever;
     self.added = tendies_added();
 }
 

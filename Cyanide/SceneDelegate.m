@@ -6,6 +6,7 @@
 //
 
 #import "SceneDelegate.h"
+#import "installer/CYIconBadge.h"
 #import <objc/message.h>
 #import "LogTextView.h"
 #import "AppDelegate.h"            // round 31: cyanide_launch_trace
@@ -1136,7 +1137,7 @@ static const double kQuietMinPhase = 0.35;   // a phase stays readable at least 
 - (void)presentActivityLogThen:(dispatch_block_t)then {
     UIViewController *root = self.window.rootViewController;
     InstallProgressViewController *vc = [[InstallProgressViewController alloc] init];
-    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
+    UINavigationController *nav = [[CYNavigationController alloc] initWithRootViewController:vc];
     nav.modalPresentationStyle = UIModalPresentationAutomatic;
     void (^present)(void) = ^{
         UIViewController *top = root;

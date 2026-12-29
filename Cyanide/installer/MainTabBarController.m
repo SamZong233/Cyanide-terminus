@@ -93,10 +93,8 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
                                         title:(NSString *)title
                                        symbol:(NSString *)symbol
 {
-    UINavigationController *nav =
-        [[UINavigationController alloc] initWithNavigationBarClass:CYNavigationBar.class toolbarClass:nil];
+    UINavigationController *nav = [[CYNavigationController alloc] init];
     if (root) [nav setViewControllers:@[root]];
-    nav.navigationBar.barStyle = UIBarStyleBlack;
     nav.tabBarItem = [[UITabBarItem alloc] initWithTitle:title
                                                    image:[UIImage systemImageNamed:symbol]
                                                      tag:0];
@@ -120,7 +118,7 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
         host = host.presentedViewController;
 
     InstallProgressViewController *vc = [[InstallProgressViewController alloc] init];
-    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
+    UINavigationController *nav = [[CYNavigationController alloc] initWithRootViewController:vc];
     nav.modalPresentationStyle = UIModalPresentationAutomatic;
     NSInteger count = (NSInteger)keys.count;
     [host presentViewController:nav animated:YES completion:^{
@@ -407,7 +405,7 @@ static NSString * const kSourcesLastRefreshKey = @"RepoTweaksLastRefreshTimestam
     if (self.presentedViewController) return;
     if (![self queueSheetIsRunning]) {
         UINavigationController *sheet =
-            [[UINavigationController alloc] initWithNavigationBarClass:CYNavigationBar.class toolbarClass:nil];
+            [[CYNavigationController alloc] init];
         sheet.viewControllers = @[[[QueueReviewViewController alloc] init]];
         sheet.modalPresentationStyle = UIModalPresentationPageSheet;
         if (@available(iOS 18.0, *)) {

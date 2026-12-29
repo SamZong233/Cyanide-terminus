@@ -8439,7 +8439,7 @@ static void settings_run_exploit_with_log_confirmed(UIViewController *presenter,
     g_settings_manual_exploit_running = YES;
     LogViewController *log = [[LogViewController alloc] init];
     log.title = terminus_backend_target_supported() ? @"Run Terminus" : @"Run Exploit";
-    UINavigationController *lnav = [[UINavigationController alloc] initWithRootViewController:log];
+    UINavigationController *lnav = [[CYNavigationController alloc] initWithRootViewController:log];
     __weak UINavigationController *weakNav = lnav;
     log.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc]
         initWithBarButtonSystemItem:UIBarButtonSystemItemDone
@@ -12810,9 +12810,6 @@ static NSString * const kProcMgrAutoRefreshSecondsKey = @"procmgrAutoRefreshSeco
     self.navigationItem.searchController = self.searchCtrl;
     self.navigationItem.hidesSearchBarWhenScrolling = NO;
     self.definesPresentationContext = YES;
-    // Keep a stable large title; the sort control lives in the header (putting a
-    // titleView here fought the large title and made it jump/hide on push).
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
 
     // Round 51: reserve the nav-bar prompt line from the FIRST layout. The
     // prompt ("N active · M suspended", or "Arming…/Restoring…") is otherwise
@@ -16188,7 +16185,6 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
 {
     [super viewDidLoad];
     self.title = self.detailMode ? (self.bundleTitle ?: @"Settings") : @"Settings";
-    self.tableView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAlways;
     self.tableView.rowHeight                      = UITableViewAutomaticDimension;
     self.tableView.estimatedRowHeight             = 44.0;
     self.tableView.sectionHeaderHeight            = UITableViewAutomaticDimension;
@@ -16220,12 +16216,7 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
                                                  name:kRemoteCallInitWedgedNotification
                                                object:nil];
 
-    // Match the other tabs (Home, Packages, Sources): the Settings root shows a
-    // standard large title. Pushed bundle-detail pages keep the small inline title.
-    self.navigationController.navigationBar.prefersLargeTitles = YES;
-    self.navigationItem.largeTitleDisplayMode = self.detailMode
-        ? UINavigationItemLargeTitleDisplayModeNever
-        : UINavigationItemLargeTitleDisplayModeAlways;
+    if (!self.detailMode) CYUseTabTitle(self);
     // No nav-bar Respring button: the Actions section already has a Respring row,
     // and two respring controls on one page is redundant.
 }
@@ -18722,6 +18713,8 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
         if ((RootSection)section == RootSectionSystemBundles && self.systemBundleRows.count == 0) return CGFLOAT_MIN;
         if ((RootSection)section == RootSectionLara && !settings_device_supported()) return CGFLOAT_MIN;
     }
+    // Without a title there is only a gap, and a small one below the screen's title.
+    if (![self settingsRootSectionTitle:section]) return section == 0 ? 8.0 : 24.0;
     return 46.0;
 }
 
@@ -19099,7 +19092,7 @@ static NSString *settings_bundle_row_unavailable(NSDictionary *row)
         return;
     }
 
-    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
+    UINavigationController *nav = [[CYNavigationController alloc] initWithRootViewController:vc];
     vc.navigationItem.leftBarButtonItem =
         [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone
                                                       target:vc
@@ -20599,7 +20592,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     if (self.navigationController) {
         [self.navigationController pushViewController:picker animated:YES];
     } else {
-        [self presentViewController:[[UINavigationController alloc] initWithRootViewController:picker] animated:YES completion:nil];
+        [self presentViewController:[[CYNavigationController alloc] initWithRootViewController:picker] animated:YES completion:nil];
     }
 }
 
@@ -20677,7 +20670,7 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
     if (self.navigationController) {
         [self.navigationController pushViewController:picker animated:YES];
     } else {
-        [self presentViewController:[[UINavigationController alloc] initWithRootViewController:picker] animated:YES completion:nil];
+        [self presentViewController:[[CYNavigationController alloc] initWithRootViewController:picker] animated:YES completion:nil];
     }
 }
 
@@ -21871,7 +21864,7 @@ void cyanide_present_contact(UIViewController *host)
 
     InstallProgressViewController *vc = [[InstallProgressViewController alloc] init];
     vc.promptsForHideHomeBarRespring = promptsForRespring;
-    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
+    UINavigationController *nav = [[CYNavigationController alloc] initWithRootViewController:vc];
     nav.modalPresentationStyle = UIModalPresentationAutomatic;
     [self presentViewController:nav animated:YES completion:completion];
 }

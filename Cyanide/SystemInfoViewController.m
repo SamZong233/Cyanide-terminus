@@ -249,7 +249,6 @@ static NSString * const kSIAppSortKey = @"SystemInfoAppSort";
 {
     [super viewDidLoad];
     self.title = @"System Info";
-    self.navigationItem.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
     self.refreshControl = [UIRefreshControl new];
     [self.refreshControl addTarget:self action:@selector(pullToRefresh) forControlEvents:UIControlEventValueChanged];
     self.appsStatus = @"Tap to calculate";
