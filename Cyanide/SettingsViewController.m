@@ -102,6 +102,7 @@ extern kern_return_t mach_vm_deallocate(task_t task, mach_vm_address_t addr, mac
 #import "tweaks/remote_objc.h"
 #import "installer/CYIconBadge.h"
 #import "installer/HomeViewController.h"
+#import "installer/CYNotice.h"
 #import "installer/InstallProgressViewController.h"
 #import "installer/Package.h"
 #import "installer/PackageCatalog.h"
@@ -13851,17 +13852,14 @@ static NSString *pm_chip_name(NSString *machine) {
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
     if (!self.krwReady) {
+        if (self.exploitNeeded && !self.arming)
+            return CYNoticeCell([NSString stringWithFormat:@"%@\n\n%@", CyanideLocalized(@"No Kernel Access"),
+                                 CyanideLocalized(kSettingsNoKernelAccessHint)]);
         UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"pmarm"];
         if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle
                                                  reuseIdentifier:@"pmarm"];
         cell.accessoryView = nil;
-        if (self.exploitNeeded && !self.arming) {
-            cell.textLabel.text = @"No Kernel Access";
-            cell.detailTextLabel.text = kSettingsNoKernelAccessHint;
-            cell.detailTextLabel.numberOfLines = 0;
-            cell.textLabel.textColor = [UIColor secondaryLabelColor];
-            cell.selectionStyle = UITableViewCellSelectionStyleNone;
-        } else if (self.arming) {
+        if (self.arming) {
             cell.textLabel.text = @"Arming kernel access…";
             cell.detailTextLabel.text = @"This can take a few seconds.";
             cell.textLabel.textColor = [UIColor labelColor];

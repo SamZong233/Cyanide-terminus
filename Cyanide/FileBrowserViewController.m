@@ -6,6 +6,7 @@
 #import "FileBrowserViewController.h"
 #import "SettingsViewController.h"
 #import "kexploit/kernel_session.h"
+#import "installer/CYNotice.h"
 #import "kexploit/terminus_sbx.h"
 #import "PlistEditorViewController.h"
 #import "FBAppContainers.h"
@@ -2303,6 +2304,7 @@ static NSString *fb_place_title(NSString *path)
 @property (nonatomic, strong) NSArray<FBEntry *> *shown;
 @property (nonatomic, copy) NSString *filter;
 @property (nonatomic, copy) NSString *status;         // shown instead of rows when set
+@property (nonatomic) BOOL statusIsProblem;           // an error, not progress or an empty folder
 @property (nonatomic, assign) BOOL unlocking;
 @property (nonatomic, strong) UISearchController *searchCtrl;
 @property (nonatomic, assign) NSUInteger loadedOptionsGeneration;
@@ -3305,8 +3307,8 @@ static const NSUInteger kFBSizeShownItems = 100;
     BOOL showInaccessible = [d boolForKey:kSettingsFileBrowserShowInaccessible];
     BOOL rootOn = fb_root_access_on();
     __weak typeof(self) weakSelf = self;
-    void (^publish)(NSArray<FBEntry *> *, NSString *, BOOL, BOOL) =
-        ^(NSArray<FBEntry *> *entries, NSString *status, BOOL viaRoot, BOOL incomplete) {
+    void (^publish)(NSArray<FBEntry *> *, NSString *, BOOL, BOOL, BOOL) =
+        ^(NSArray<FBEntry *> *entries, NSString *status, BOOL problem, BOOL viaRoot, BOOL incomplete) {
         dispatch_async(dispatch_get_main_queue(), ^{
             typeof(self) me = weakSelf;
             if (!me || request != me.reloadRequest) return;   // superseded
@@ -3330,6 +3332,7 @@ static const NSUInteger kFBSizeShownItems = 100;
             me.navigationItem.prompt = viaRoot ? [me.path stringByAppendingString:CyanideLocalized(@" · read as root")] : me.path;
             me.entries = entries;
             me.status = status;
+            me.statusIsProblem = problem;
             me.listingIncomplete = incomplete;
             [me refreshSearch];
             [me updateBarButtons];
@@ -3365,7 +3368,7 @@ static const NSUInteger kFBSizeShownItems = 100;
                 if (!rootEntries.count) rstatus = incomplete ? @"The folder could not be read completely." : @"Empty folder.";
                 else if (!entries.count) rstatus = [NSString stringWithFormat:@"%lu hidden item%@ (root). The ⋯ menu can show them.",
                                                     (unsigned long)filteredOut, filteredOut == 1 ? @"" : @"s"];
-                publish(entries, rstatus, YES, incomplete);
+                publish(entries, rstatus, incomplete && !rootEntries.count, YES, incomplete);
                 return;
             }
             status = rootErr ?: @"This folder is not readable, even as root.";
@@ -3423,7 +3426,7 @@ static const NSUInteger kFBSizeShownItems = 100;
             status = [NSString stringWithFormat:@"Listing incomplete: the first %lu entries are shown.",
                       (unsigned long)kFBMaxOrdinaryEntries];
         }
-        publish(entries, status, NO, ordinaryIncomplete);
+        publish(entries, status, !names, NO, ordinaryIncomplete);
     });
 }
 
@@ -3440,6 +3443,7 @@ static const NSUInteger kFBSizeShownItems = 100;
     [self.refreshControl endRefreshing];
     if (self.unlocking) return;
     self.unlocking = YES;
+    self.statusIsProblem = NO;
     self.status = fb_ios27_or_later() ? @"Getting root access…"
         : @"Lifting the filesystem sandbox through SpringBoard… (one time per app launch)";
     [self applyFilter];
@@ -3455,6 +3459,7 @@ static const NSUInteger kFBSizeShownItems = 100;
         BOOL needsRun = [message isEqualToString:kSettingsFullExploitRequiredMessage];
         s.searching = NO;
         s.searchTruncated = YES;
+        s.statusIsProblem = YES;
         s.status = needsRun ? kSettingsNoKernelAccessHint : (message ?: @"Filesystem access is not available.");
         [s applyFilter];
         if (needsRun) {
@@ -3679,6 +3684,8 @@ static const NSUInteger kFBSizeShownItems = 100;
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
+    if (!self.shown.count && self.status && self.statusIsProblem && ![self searchingSubfolders])
+        return CYNoticeCell(CyanideLocalized(self.status));
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"fb"];
     if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"fb"];
     cell.textLabel.font = [UIFont systemFontOfSize:16];
