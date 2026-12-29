@@ -2188,7 +2188,7 @@ bool darksword_tweak_undo_in_session(DSTweak tweak)
         entries = [journal[@"tweaks"][me] copy] ?: @[];
     }
 
-    int restored = 0, kept = 0, changed = 0;
+    int restored = 0, kept = 0, changed = 0, lost = 0;
     for (NSDictionary *e in entries.reverseObjectEnumerator) {
         NSString *type = e[@"t"];
         if ([type isEqualToString:@"x"]) continue;
@@ -2199,9 +2199,10 @@ bool darksword_tweak_undo_in_session(DSTweak tweak)
         if ([type isEqualToString:@"m"]) {
             uint64_t current = r_dlsym_call(R_TIMEOUT, "method_getImplementation",
                                             addr, 0, 0, 0, 0, 0, 0, 0);
+            if (!r_last_call_ok()) { lost++; continue; }
             if (current != patched || !orig) { changed++; continue; }
             r_dlsym_call(R_TIMEOUT, "method_setImplementation", addr, orig, 0, 0, 0, 0, 0, 0);
-            restored++;
+            if (r_last_call_ok()) restored++; else lost++;
             continue;
         }
         int size = [e[@"n"] intValue];
@@ -2209,8 +2210,9 @@ bool darksword_tweak_undo_in_session(DSTweak tweak)
         if (!ds_isa_matches(ds_unhex(e[@"obj"]), ds_unhex(e[@"cls"]))) { changed++; continue; }
         uint64_t current = 0;
         // Something else has written it since: leave its value.
-        if (!remote_read(addr, &current, (uint64_t)size) || current != patched) { changed++; continue; }
-        if (remote_write(addr, &orig, (uint64_t)size)) restored++;
+        if (!remote_read(addr, &current, (uint64_t)size)) { lost++; continue; }
+        if (current != patched) { changed++; continue; }
+        if (remote_write(addr, &orig, (uint64_t)size)) restored++; else lost++;
     }
 
     if (tweak == DSTweakDoubleTapLock) {
@@ -2225,6 +2227,13 @@ bool darksword_tweak_undo_in_session(DSTweak tweak)
         uint64_t ctrl = r_is_objc_ptr(clsIC) ? r_msg2(clsIC, "sharedInstance", 0, 0, 0, 0) : 0;
         uint64_t rootFC = ds_try_msg0(ds_try_msg0(ctrl, "iconManager"), "rootFolderController");
         ds_refresh_root_folder_after_app_library_change(rootFC, ds_try_msg0(rootFC, "rootFolderView"));
+    }
+
+    // Out of reach: the tweak is still on, and stays in the journal to be tried
+    // again. What is back already counts as changed then.
+    if (lost > 0) {
+        printf("[DST:UNDO] %s: %d change(s) could not be put back (restored=%d)\n", me.UTF8String, lost, restored);
+        return false;
     }
 
     @synchronized (kDSJournalKey) {
