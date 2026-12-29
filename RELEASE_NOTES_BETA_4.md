@@ -17,7 +17,7 @@ The app shows this beta as version 2.0.3. Beta 3 was 2.0.2.
 - **Restart needed after force-closing Cyanide:** if Cyanide was closed during a session, it refused to run again until you restarted. It can now clean up the old session and continue, which worked in a test on a phone. If a restart is still needed, Cyanide tells you.
 - **Kernel download failures:** Cyanide now tries up to three times. If it still fails, the log shows the reason.
 - **Uneven icon sizes:** with a custom icon size, neighbouring Home Screen icons could differ by a pixel. They're now all the same size.
-- **Phone freezing after setting Lock Screen Duration:** Cyanide kept its connection to the Home Screen open for too long. It now closes it straight away. Reading the current value is also much faster, and slow steps show their progress.
+- **Phone freezing after setting Lock Screen Wake Duration:** Cyanide kept its connection to the Home Screen open for too long. It now closes it straight away. Reading the current value is also much faster, and slow steps show their progress.
 - **Update check:** Cyanide looked in the old project and never found a beta. This also means Betas 1 to 3 can't tell you about Beta 4.
 - **Main screen on small iPhones:** long texts, for example in German, ran past the edge of their cards. They now wrap, and the tool descriptions that were still in English are translated.
 
@@ -61,7 +61,7 @@ It needs the same file access as the tools above. Daemon Manager also marks othe
 ## Changed
 
 - **Cache Cleaner is now System Cleanup on iOS 27.** It only deletes crash logs. For app caches, use [WQ Files](https://github.com/kolbicz/WQFiles), a separate app from the same developer that doesn't need kernel access. System Cleanup and File Browser both link to it.
-- **One-time tweaks moved to Settings → Tweaks:** Lock Screen Duration, Automation Banners, Watch Pairing, Call Recording Sound and Hide Home Bar. They save a change once, so they no longer appear as packages.
+- **One-time tweaks moved to Settings → Tweaks:** Lock Screen Wake Duration, Automation Banners, Watch Pairing, Call Recording Sound and Hide Home Bar. They save a change once, so they no longer appear as packages.
 - **Terminus Offset Probe is gone.** To report a problem, send the newest log from Cyanide's Log tab instead.
 
 ## Supported iPhones on iOS 27
@@ -116,7 +116,7 @@ iPads aren't supported yet.
 ## Known problems
 
 - **iPhone 16, 16 Plus, 16 Pro and 16 Pro Max on 27.2 and 27.2.1:** tweaks probably don't work yet. Beta 4 tried to fix the "zero64 did not reach the pinned post-store failure" error ([#32](https://github.com/kolbicz/Cyanide-terminus/issues/32), [#81](https://github.com/kolbicz/Cyanide-terminus/issues/81), [#92](https://github.com/kolbicz/Cyanide-terminus/issues/92)), but on an iPhone 16 Pro with 27.2.1 the run still fails, now with "S9 carriers loaded but their stores were not observed". Cyanide stops there, before it applies any tweaks.
-- **Lock Screen Duration and Automation Banners can restart the iPhone 11, 11 Pro, 11 Pro Max and SE (2nd generation) on iOS 27.** Don't use either on these models with Beta 4. Saving Lock Screen Duration crashed an iPhone 11 Pro on 27.2.1, and Automation Banners uses the same connection to the Home Screen. We're working on a fix, but iOS 27.2.1 also protects the file that stores the lock screen setting, so it may stay unavailable there.
+- **Lock Screen Wake Duration and Automation Banners can restart the iPhone 11, 11 Pro, 11 Pro Max and SE (2nd generation) on iOS 27.** Don't use either on these models with Beta 4. Saving Lock Screen Wake Duration crashed an iPhone 11 Pro on 27.2.1, and Automation Banners uses the same connection to the Home Screen. We're working on a fix, but iOS 27.2.1 also protects the file that stores the lock screen setting, so it may stay unavailable there.
 - **Block Updates can get stuck after you apply tweaks:** it seems to do nothing for a few minutes, then fails without blocking updates. Restart your iPhone and use Block Updates before you apply any tweaks. This is fixed for the next beta.
 - **Crashes that Beta 4 may not fix:** Beta 3 testers reported them on the iPhone 15 with 27.0.1 ([#47](https://github.com/kolbicz/Cyanide-terminus/issues/47)), the iPhone 18 Pro Max with 27.2.1 ([#59](https://github.com/kolbicz/Cyanide-terminus/issues/59)), the iPhone 14 Pro with 27.0.1 ([#63](https://github.com/kolbicz/Cyanide-terminus/issues/63)) and the iPhone Air with 27.0.1 ([#21](https://github.com/kolbicz/Cyanide-terminus/issues/21)).
 - **iPhone 18 Pro:** Drag Coefficient and Auto-Close Switcher Cards may not apply ([#12](https://github.com/kolbicz/Cyanide-terminus/issues/12)).

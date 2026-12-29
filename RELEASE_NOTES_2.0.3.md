@@ -10,7 +10,7 @@ RELEASE_NOTES_BETA_4.md.
 - OTA Updates can block iOS updates again. It worked on an iPhone 11 Pro with iOS 27.2.1. Based on Stasis by forcequitOS.
 - Process Viewer is back on iOS 27, shows CPU use, and doesn't need a run.
 - Several file tools are available on iOS 27, including Supervision, MobileGestalt, Daemon Manager and System Cleanup. Most aren't confirmed on a phone yet.
-- Fixed the phone freezing after setting Lock Screen Duration.
+- Fixed the phone freezing after setting Lock Screen Wake Duration.
 - The update check now finds beta versions.
 - One-time tweaks moved to Settings → Tweaks.
 - The iPhone 12 models are turned off for now, because kernel access fails on them.

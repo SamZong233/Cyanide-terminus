@@ -1,6 +1,6 @@
 # Cyanide Terminus — Beta 5
 
-> ⚠️ **Still an early beta.** On iOS 27, a tweak run can crash or restart your iPhone. Most tweaks last until the next respring or reboot, but tools that change files or settings, such as Block Updates and Lock Screen Duration, stay on until you undo them. Back up anything important first.
+> ⚠️ **Still an early beta.** On iOS 27, a tweak run can crash or restart your iPhone. Most tweaks last until the next respring or reboot, but tools that change files or settings, such as Block Updates and Lock Screen Wake Duration, stay on until you undo them. Back up anything important first.
 
 Beta 5 has a new Terminus core with much faster runs, brings tweaks to the iPhone 11 Pro and fixes a crash that could restart your iPhone after you closed Cyanide. It includes everything from the three Beta 5 previews.
 
@@ -44,7 +44,7 @@ The Dock and page dot tweaks were tested on an iPhone 17 Pro Max with 27.0.1, an
 ## Fixed
 
 - **Second run in the same launch:** it could hang for five minutes or ask for a restart. Cyanide now asks you to close and reopen it, and offers a **Close…** button.
-- **Lock Screen Duration** crashed an iPhone 11 Pro in Beta 4. It now works there with 27.2.1.
+- **Lock Screen Wake Duration** crashed an iPhone 11 Pro in Beta 4. It now works there with 27.2.1.
 - **Auto-add selected app to Dock** changed WhatsApp back to Watusi at every launch. If you had picked WhatsApp, choose it once more. The log now says why an app couldn't be added.
 - **Choose Dock App** and **Choose Apps** could show an empty list. If that happens, they now list your Home Screen apps.
 - **Block Updates** could get stuck after you applied tweaks.

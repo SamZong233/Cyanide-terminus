@@ -37,10 +37,10 @@ activity, omit it.
 - File Browser: optional read-only Root Access on iOS 27 (not yet confirmed on a device).
 - Daemon Manager is available on iOS 27, and marks services iOS won't let you turn off.
 - OTA Updates can block iOS updates where iOS 27 forces its update services on (tested on an iPhone 11 Pro with 27.2.1). Based on Stasis by forcequitOS and OTADisabler by ichitaso.
-- Fixed the phone freezing after setting Lock Screen Duration, and reading its current value is much faster.
+- Fixed the phone freezing after setting Lock Screen Wake Duration, and reading its current value is much faster.
 - Fixed the update check, which never found beta versions.
 - Cache Cleaner is now System Cleanup on iOS 27 and only deletes crash logs. For app caches, use WQ Files.
-- Lock Screen Duration, Automation Banners, Watch Pairing, Call Recording Sound and Hide Home Bar moved to Settings → Tweaks.
+- Lock Screen Wake Duration, Automation Banners, Watch Pairing, Call Recording Sound and Hide Home Bar moved to Settings → Tweaks.
 - Fixed Home Screen icons differing slightly in size with a custom icon size.
 - Fixed long texts running past the cards on the Home tab on small iPhones.
 - Cyanide can run again after being force-closed during a session, without a restart.

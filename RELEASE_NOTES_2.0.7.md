@@ -12,7 +12,7 @@ RELEASE_NOTES_BETA_5.md.
 - New in OTA Updates: Remove Update Notice clears the update badge and message in Settings while updates are blocked.
 - Tap a queued tweak to change its settings, or apply just one tweak from the queue.
 - To apply more tweaks after a run, close Cyanide and open it again. Cyanide now tells you this instead of hanging or asking for a restart.
-- Lock Screen Duration now works on the iPhone 11 Pro with iOS 27.2.1.
+- Lock Screen Wake Duration now works on the iPhone 11 Pro with iOS 27.2.1.
 - Auto-add selected app to Dock keeps WhatsApp when you choose it.
 - Block Updates no longer gets stuck after you apply tweaks.
 - Added Czech.
