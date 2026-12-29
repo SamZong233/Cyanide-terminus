@@ -99,6 +99,7 @@ extern kern_return_t mach_vm_deallocate(task_t task, mach_vm_address_t addr, mac
 #import "kexploit/machine_info.h"
 #import "tweaks/remote_objc.h"
 #import "installer/CYIconBadge.h"
+#import "installer/HomeViewController.h"
 #import "installer/InstallProgressViewController.h"
 #import "installer/Package.h"
 #import "installer/PackageCatalog.h"
@@ -10525,6 +10526,7 @@ void settings_register_defaults(void)
 
         kSettingsRunAutoRetry: @NO,
         kRepoSourcesEnabledKey: @YES,
+        kHomeShowsGetStarted: @YES,
         kSettingsLocationServicesLinksEnabled: @NO,
         kSettingsPowerLinksEnabled: @NO,
         kSettingsRunAutoRetryMaxAttempts: @8,
@@ -17083,6 +17085,8 @@ static NSUInteger settings_tab_index_for_title(UITabBarController *tab, NSString
            @"subtitle": @"Lets cyanide://respring and cyanide://reboot links (for example Open URL in Shortcuts) respring or reboot the device. Any app can open these links without asking, so this is off by default. The Control Center buttons and the Shortcuts actions work without it." },
         @{ @"key": kRepoSourcesEnabledKey,      @"title": @"Repo sources",
            @"subtitle": @"Off hides the Sources tab and repo packages, stops refreshing sources, and skips repo tweaks when applying (running ones are stopped). Local QuickLoader .js files still work." },
+        @{ @"key": kHomeShowsGetStarted,        @"title": @"Show Get Started",
+           @"subtitle": @"The Get Started card on the Home tab." },
         @{ @"key": kSettingsInstallRightAway,   @"title": @"Apply Installer changes right away",
            @"subtitle": @"With saved kernel access, activating or deactivating a tweak in the Installer applies just that tweak at once instead of adding it to the queue. Without kernel access, and for OTA, Hide Home Bar and repo tweaks, the queue works as before." },
         @{ @"key": kSettingsKeepAlive,          @"title": @"Keep app alive in background",
@@ -18795,19 +18799,6 @@ static NSString *settings_bundle_row_unavailable(NSDictionary *row)
     cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
     return cell;
-}
-
-- (void)showWhatsNew
-{
-    if (self.detailMode || settings_changelog_entries().count == 0) return;
-    [self loadViewIfNeeded];
-    if (!self.changelogExpanded) {
-        self.changelogExpanded = YES;
-        [self.tableView reloadData];
-    }
-    // What's New is the first section: back to the top, large title intact.
-    [self.tableView layoutIfNeeded];
-    [self.tableView setContentOffset:CGPointMake(0, -self.tableView.adjustedContentInset.top) animated:NO];
 }
 
 - (UITableViewCell *)buildChangelogCollapsedCellInTableView:(UITableView *)tableView
