@@ -8196,7 +8196,7 @@ static void settings_run_exploit_with_log_confirmed(UIViewController *presenter,
             BOOL ready = NO;
             if (settings_try_claim_actions_lock("Run Exploit",
                                                 "[KRW] Another action is already running; try again when it has finished.")) {
-                BOOL openedLog = log_session_begin_if_none();
+                unsigned logSession = log_session_begin_if_none();
                 @try {
                     log_user("[KRW] Getting kernel access (no tweaks are applied)…\n");
                     ready = settings_ensure_kexploit_for_read();
@@ -8206,7 +8206,7 @@ static void settings_run_exploit_with_log_confirmed(UIViewController *presenter,
                                    : "[WARN] Kernel access could not be acquired. See the log above.\n");
                 } @finally {
                     // The file stays open: the tool this was for logs next.
-                    if (openedLog) log_session_run_finished();
+                    log_session_finish(logSession);
                     settings_release_actions_lock();
                 }
             }
@@ -21441,9 +21441,9 @@ void cyanide_present_contact(UIViewController *host)
         };
         task = [UIApplication.sharedApplication beginBackgroundTaskWithName:name expirationHandler:endTask];
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-            BOOL openedLog = log_session_begin_if_none();
+            unsigned logSession = log_session_begin_if_none();
             BOOL ok = work();
-            if (openedLog) log_session_run_finished();
+            log_session_finish(logSession);
             settings_post_actions_complete_async(ok, ok ? successText
                 : [NSString stringWithFormat:@"%@ failed. Check the log.", name]);
             dispatch_async(dispatch_get_main_queue(), endTask);
