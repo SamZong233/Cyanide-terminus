@@ -15,23 +15,42 @@ UIImage *CYIconBadgeCached(NSString *style, NSString *sfSymbol, UIColor *color, 
         cache.countLimit = 256;
     });
 
-    // A system colour is dynamic and the bitmap bakes in whatever it resolves
-    // to right now, so the key carries the resolved components (light and dark
-    // get separate entries) and the screen scale.
+    // A system colour is dynamic and a bitmap bakes in what it resolves to, so
+    // there is one for light and one for dark, and UIKit switches between them
+    // when the page changes under its cells. The key carries both colours and
+    // the screen scale.
     UITraitCollection *traits = UITraitCollection.currentTraitCollection;
-    CGColorRef cg = [color resolvedColorWithTraitCollection:traits].CGColor;
-    NSMutableString *key = [NSMutableString stringWithFormat:@"%@|%@|%.2f|%.1f|%d",
-                            style, sfSymbol ?: @"", size, traits.displayScale,
-                            (int)CGColorSpaceGetModel(CGColorGetColorSpace(cg))];
-    const CGFloat *components = CGColorGetComponents(cg);
-    size_t count = CGColorGetNumberOfComponents(cg);
-    for (size_t i = 0; components && i < count; i++) [key appendFormat:@"|%.4f", components[i]];
+    UITraitCollection *(^inStyle)(UIUserInterfaceStyle) = ^(UIUserInterfaceStyle userStyle) {
+        return [UITraitCollection traitCollectionWithTraitsFromCollections:
+            @[traits, [UITraitCollection traitCollectionWithUserInterfaceStyle:userStyle]]];
+    };
+    UITraitCollection *light = inStyle(UIUserInterfaceStyleLight), *dark = inStyle(UIUserInterfaceStyleDark);
+    NSMutableString *key = [NSMutableString stringWithFormat:@"%@|%@|%.2f|%.1f",
+                            style, sfSymbol ?: @"", size, traits.displayScale];
+    for (UITraitCollection *look in @[light, dark]) {
+        CGColorRef cg = [color resolvedColorWithTraitCollection:look].CGColor;
+        [key appendFormat:@"|%d", (int)CGColorSpaceGetModel(CGColorGetColorSpace(cg))];
+        const CGFloat *components = CGColorGetComponents(cg);
+        size_t count = CGColorGetNumberOfComponents(cg);
+        for (size_t i = 0; components && i < count; i++) [key appendFormat:@"|%.4f", components[i]];
+    }
 
     UIImage *image = [cache objectForKey:key];
-    if (image) return image;
-    image = render();
-    if (image) [cache setObject:image forKey:key];
-    return image;
+    if (!image) {
+        UIImageAsset *asset = [UIImageAsset new];
+        for (UITraitCollection *look in @[light, dark]) {
+            __block UIImage *drawn = nil;
+            [look performAsCurrentTraitCollection:^{ drawn = render(); }];
+            if (!drawn) return nil;
+            [asset registerImage:drawn withTraitCollection:
+                [UITraitCollection traitCollectionWithTraitsFromCollections:@[
+                    [UITraitCollection traitCollectionWithUserInterfaceStyle:look.userInterfaceStyle],
+                    [UITraitCollection traitCollectionWithDisplayScale:drawn.scale]]]];
+        }
+        image = [asset imageWithTraitCollection:light];
+        [cache setObject:image forKey:key];
+    }
+    return [image.imageAsset imageWithTraitCollection:traits] ?: image;
 }
 
 UIImage *CYIconBadgeImage(NSString *sfSymbol, UIColor *color, CGFloat size)
