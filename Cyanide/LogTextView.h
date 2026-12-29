@@ -31,6 +31,9 @@ void log_user(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 // Info.plist's UIFileSharingEnabled surfaces these files in Files.app under
 // On My iPhone → Cyanide.
 void log_session_begin(void);
+// Same, but only when no session file is open. Returns YES when it opened one:
+// the caller then calls log_session_run_finished() when its work is done.
+BOOL log_session_begin_if_none(void);
 void log_session_end(void);
 void log_session_flush(void);  // flush + fsync, keep file open for background tail
 void log_session_run_finished(void);  // flush, then slow the sync cadence and cap the background tail

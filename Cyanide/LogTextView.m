@@ -521,6 +521,22 @@ void log_session_begin(void) {
     log_prune_old_sessions(LOG_SESSIONS_KEEP);
 }
 
+// For kernel access and tools started outside the queue run. After a fresh
+// launch nothing had opened a session file, so their output reached live.log
+// only and Share Log offered the previous run. An open session is kept: its
+// tail already takes this output, and rotating would split one run's log.
+BOOL log_session_begin_if_none(void) {
+    pthread_mutex_lock(&log_mutex);
+    BOOL open = log_file != NULL;
+    pthread_mutex_unlock(&log_mutex);
+    if (open) return NO;
+    log_session_begin();
+    pthread_mutex_lock(&log_mutex);
+    open = log_file != NULL;
+    pthread_mutex_unlock(&log_mutex);
+    return open;
+}
+
 void log_session_end(void) {
     pthread_mutex_lock(&log_mutex);
     if (log_file) {

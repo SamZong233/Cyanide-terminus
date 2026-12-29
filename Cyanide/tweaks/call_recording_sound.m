@@ -4,8 +4,10 @@
 //
 
 #import "call_recording_sound.h"
-#import "file_protection.h"
+// Before file_protection.h: its inline helpers print, and only see the printf
+// that also writes to the log when LogTextView.h comes first.
 #import "../LogTextView.h"
+#import "file_protection.h"
 #import "../kexploit/kexploit_opa334.h"
 #import "../kexploit/persistence.h"
 #import "../kexploit/vnode.h"
@@ -14,6 +16,7 @@
 #import <Foundation/Foundation.h>
 #import <errno.h>
 #import <fcntl.h>
+#import <sys/clonefile.h>
 #import <sys/stat.h>
 #import <unistd.h>
 
@@ -228,6 +231,43 @@ static BOOL cr_path_mode_is(const char *path, mode_t mode)
            (st.st_mode & 07777) == (mode & 07777);
 }
 
+// An empty temp file next to `targetPath`, or -1. iOS can refuse to give a file
+// this app creates the original's data-protection class; a clone starts with it
+// (OTA's writer relies on the same thing), so a new file is only the fallback.
+static int cr_open_temp(NSString *targetPath, NSString *tmpPath, bool existed,
+                        mode_t finalMode, int wantedClass)
+{
+    const char *name = targetPath.lastPathComponent.UTF8String;
+    const char *tmp = tmpPath.UTF8String;
+    unlink(tmp);
+
+    if (existed) {
+        if (clonefile(targetPath.UTF8String, tmp, CLONE_NOFOLLOW) == 0) {
+            // The clone is ours but keeps the original's mode, which may be read-only.
+            (void)fchmodat(AT_FDCWD, tmp, finalMode | S_IRUSR | S_IWUSR, AT_SYMLINK_NOFOLLOW);
+            int fd = open(tmp, O_WRONLY | O_CLOEXEC | O_NOFOLLOW);
+            if (fd >= 0 && ftruncate(fd, 0) == 0) return fd;
+            log_user("[CALLREC] The clone of %s can't be written (errno=%d); creating a new file.\n",
+                     name, errno);
+            if (fd >= 0) close(fd);
+            unlink(tmp);
+        } else {
+            log_user("[CALLREC] Could not clone %s (errno=%d); creating a new file.\n", name, errno);
+        }
+    }
+
+    if (wantedClass > 0) {
+        int fd = open_dprotected_np(tmp, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, wantedClass, 0, 0644);
+        if (fd >= 0) return fd;
+        printf("[CALLREC] open_dprotected_np(class %d) failed for %s errno=%d; trying plain open\n",
+               wantedClass, name, errno);
+    }
+
+    int fd = open(tmp, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644);
+    if (fd < 0) log_user("[CALLREC] open temp failed for %s errno=%d.\n", name, errno);
+    return fd;
+}
+
 static bool cr_write_data_to_target(NSData *data, NSString *targetPath)
 {
     if (data.length == 0) return false;
@@ -281,14 +321,14 @@ static bool cr_write_data_to_target(NSData *data, NSString *targetPath)
     bool ok = false;
     int fd = -1;
     do {
-        unlink(tmpPath.UTF8String);
-        fd = open(tmpPath.UTF8String, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-        if (fd < 0) {
-            log_user("[CALLREC] open temp failed for %s errno=%d.\n",
-                     targetPath.lastPathComponent.UTF8String, errno);
+        int wantedClass = cy_protection_class_of(targetPath.UTF8String);
+        fd = cr_open_temp(targetPath, tmpPath, existed, finalMode, wantedClass);
+        if (fd < 0) break;
+        if (!cy_match_protection_class(fd, wantedClass, "CALLREC")) {
+            log_user("[CALLREC] %s left unchanged: iOS gave the new file protection class %d instead of %d.\n",
+                     targetPath.lastPathComponent.UTF8String, fcntl(fd, F_GETPROTECTIONCLASS), wantedClass);
             break;
         }
-        if (!cy_match_protection_class(fd, cy_protection_class_of(targetPath.UTF8String), "CALLREC")) break;
 
         if (!cr_write_all(fd, data.bytes, data.length)) break;
         if (fsync(fd) != 0) {
