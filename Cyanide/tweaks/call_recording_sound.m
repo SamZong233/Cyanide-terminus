@@ -231,6 +231,39 @@ static BOOL cr_path_mode_is(const char *path, mode_t mode)
            (st.st_mode & 07777) == (mode & 07777);
 }
 
+// The flags that make a file refuse writing, deleting and replacing (EPERM) and
+// that its owner may clear. A clone keeps them.
+static const unsigned int kCRLockFlags = UF_IMMUTABLE | UF_APPEND;
+
+static bool cr_clear_lock_flags(const char *path)
+{
+    struct stat st = {0};
+    if (lstat(path, &st) != 0) return false;
+    if (!(st.st_flags & kCRLockFlags)) return true;
+    return lchflags(path, st.st_flags & ~kCRLockFlags) == 0;
+}
+
+static void cr_log_file_state(const char *label, const char *path)
+{
+    struct stat st = {0};
+    if (lstat(path, &st) != 0) {
+        log_user("[CALLREC] %s: lstat errno=%d\n", label, errno);
+        return;
+    }
+    log_user("[CALLREC] %s: flags=%#x uid=%u gid=%u mode=%o class=%d\n", label,
+             st.st_flags, st.st_uid, st.st_gid, st.st_mode & 07777, cy_protection_class_of(path));
+}
+
+// Also removes a locked temp file left behind by an earlier attempt.
+static void cr_remove_temp(const char *tmp)
+{
+    if (unlink(tmp) == 0 || errno == ENOENT) return;
+    int first = errno;
+    (void)cr_clear_lock_flags(tmp);
+    if (unlink(tmp) != 0)
+        log_user("[CALLREC] WARNING: could not remove the temp file (errno=%d, then %d).\n", first, errno);
+}
+
 // An empty temp file next to `targetPath`, or -1. iOS can refuse to give a file
 // this app creates the original's data-protection class; a clone starts with it
 // (OTA's writer relies on the same thing), so a new file is only the fallback.
@@ -239,18 +272,23 @@ static int cr_open_temp(NSString *targetPath, NSString *tmpPath, bool existed,
 {
     const char *name = targetPath.lastPathComponent.UTF8String;
     const char *tmp = tmpPath.UTF8String;
-    unlink(tmp);
+    cr_remove_temp(tmp);
 
     if (existed) {
         if (clonefile(targetPath.UTF8String, tmp, CLONE_NOFOLLOW) == 0) {
-            // The clone is ours but keeps the original's mode, which may be read-only.
+            // The clone is ours but keeps the original's lock flags and its
+            // mode, which may be read-only.
+            if (!cr_clear_lock_flags(tmp))
+                log_user("[CALLREC] Could not unlock the clone of %s (errno=%d).\n", name, errno);
             (void)fchmodat(AT_FDCWD, tmp, finalMode | S_IRUSR | S_IWUSR, AT_SYMLINK_NOFOLLOW);
             int fd = open(tmp, O_WRONLY | O_CLOEXEC | O_NOFOLLOW);
             if (fd >= 0 && ftruncate(fd, 0) == 0) return fd;
             log_user("[CALLREC] The clone of %s can't be written (errno=%d); creating a new file.\n",
                      name, errno);
             if (fd >= 0) close(fd);
-            unlink(tmp);
+            cr_log_file_state("original", targetPath.UTF8String);
+            cr_log_file_state("clone", tmp);
+            cr_remove_temp(tmp);
         } else {
             log_user("[CALLREC] Could not clone %s (errno=%d); creating a new file.\n", name, errno);
         }
@@ -320,6 +358,8 @@ static bool cr_write_data_to_target(NSData *data, NSString *targetPath)
 
     bool ok = false;
     int fd = -1;
+    bool unlocked = false;
+    unsigned int lockFlags = 0;
     do {
         int wantedClass = cy_protection_class_of(targetPath.UTF8String);
         fd = cr_open_temp(targetPath, tmpPath, existed, finalMode, wantedClass);
@@ -345,9 +385,24 @@ static bool cr_write_data_to_target(NSData *data, NSString *targetPath)
         if (!cr_vnode_chown(tmpPath.UTF8String, finalUid, finalGid, "payload temp")) break;
         if (!cr_vnode_chmod(tmpPath.UTF8String, S_IFREG | finalMode, "payload temp")) break;
 
+        // A locked original can't be replaced either. Its lock goes back on
+        // whatever ends up there: the new file, or the original on failure.
+        struct stat now = {0};
+        if (lstat(targetPath.UTF8String, &now) == 0) lockFlags = now.st_flags & kCRLockFlags;
+        if (lockFlags) {
+            if (lchflags(targetPath.UTF8String, now.st_flags & ~lockFlags) != 0) {
+                log_user("[CALLREC] %s is locked (flags=%#x) and could not be unlocked (errno=%d).\n",
+                         targetPath.lastPathComponent.UTF8String, now.st_flags, errno);
+                break;
+            }
+            unlocked = true;
+            log_user("[CALLREC] %s was locked (flags=%#x); unlocked to replace it.\n",
+                     targetPath.lastPathComponent.UTF8String, now.st_flags);
+        }
         if (rename(tmpPath.UTF8String, targetPath.UTF8String) != 0) {
             log_user("[CALLREC] rename into place failed for %s errno=%d.\n",
                      targetPath.lastPathComponent.UTF8String, errno);
+            cr_log_file_state("original", targetPath.UTF8String);
             break;
         }
 
@@ -362,7 +417,14 @@ static bool cr_write_data_to_target(NSData *data, NSString *targetPath)
     } while (0);
 
     if (fd >= 0) close(fd);
-    if (!ok) unlink(tmpPath.UTF8String);
+    if (!ok) cr_remove_temp(tmpPath.UTF8String);
+    if (unlocked) {
+        struct stat now = {0};
+        if (lstat(targetPath.UTF8String, &now) != 0 ||
+            lchflags(targetPath.UTF8String, now.st_flags | lockFlags) != 0)
+            log_user("[CALLREC] WARNING: could not lock %s again (errno=%d).\n",
+                     targetPath.lastPathComponent.UTF8String, errno);
+    }
     if (dirModeChanged) {
         (void)cr_vnode_chmod(kCRTargetDir.UTF8String, dirStat.st_mode, "CallServices dir restore");
         if (!cr_path_mode_is(kCRTargetDir.UTF8String, dirStat.st_mode)) {

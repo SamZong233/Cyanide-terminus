@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Call Recording Sound swaps real files here: through a clone, and never with the wrong protection class."""
-import pathlib, subprocess, tempfile
+import os, pathlib, stat, subprocess, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = (ROOT / "Cyanide/tweaks/call_recording_sound.m").read_text(encoding="utf-8")
 # The helpers in file_protection.h only reach the log when printf is the log's.
@@ -33,6 +33,8 @@ static int t_clone(const char *s, const char *d, int f) {
 static int t_class(int fd) { struct stat st; fstat(fd, &st); return st.st_ino == gCloned || getenv("ANYCLASS") ? 4 : 3; }
 static int cy_protection_class_of(const char *p) { return 4; }
 static bool cy_match_protection_class(int fd, int cls, const char *tag) { return t_class(fd) == cls; }
+static int t_rename(const char *a, const char *b) { if (getenv("NORENAME")) { errno = EPERM; return -1; } return rename(a, b); }
+#define rename t_rename
 #define clonefile t_clone
 #define open_dprotected_np(p, f, c, d, m) open(p, f, m)
 '''
@@ -72,6 +74,26 @@ with tempfile.TemporaryDirectory() as t:
 
     reset(); assert "ok=1" in run(NOCLONE="1", ANYCLASS="1"); assert target.read_bytes() == b"silent"
     target.unlink(); assert "ok=1" in run(ANYCLASS="1"); assert target.read_bytes() == b"silent"
+
+    # A locked original (seen on a phone: its clone could not be written or deleted).
+    temp = folder / ".StopDisclosure.caf.cyanide.tmp"
+    try:
+        for leftover in (False, True):              # also with the locked clone an older build left
+            inode = reset(); os.chflags(target, stat.UF_IMMUTABLE)
+            if leftover: temp.write_bytes(b"old"); os.chflags(temp, stat.UF_IMMUTABLE)
+            out = run()
+            assert "ok=1" in out and "was locked (flags=0x2)" in out, out
+            assert target.read_bytes() == b"silent" and target.stat().st_ino != inode
+            assert target.stat().st_flags & stat.UF_IMMUTABLE       # locked again
+            os.chflags(target, 0)
+        inode = reset(); os.chflags(target, stat.UF_IMMUTABLE)
+        assert "ok=0" in run(NOCLONE="1")           # a failure leaves the original and its lock
+        assert target.stat().st_ino == inode and target.stat().st_flags & stat.UF_IMMUTABLE
+        assert "ok=0" in run(NORENAME="1")
+        assert target.stat().st_ino == inode and target.stat().st_flags & stat.UF_IMMUTABLE
+    finally:
+        for p in (target, temp):
+            if p.exists(): os.chflags(p, 0)
 
     reset(); folder.chmod(0o555)                    # a locked folder is opened, then closed again
     try:
