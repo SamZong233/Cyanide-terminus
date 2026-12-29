@@ -28,7 +28,7 @@ static NSString * const kLaraCredit = @"Ported from lara by rooootdev.";
 typedef struct { int mode; const char *title; } LaraHUDMode;
 static const LaraHUDMode kLaraHUDModes[] = {
     { -1, "Off" }, { 0, "Basic" }, { 1, "Backdrops" }, { 2, "Particles" }, { 3, "Full" },
-    { 5, "Power" }, { 7, "EDR" }, { 8, "Glitches" }, { 9, "GPU Time" }, { 10, "Memory Bandwidth" },
+    { 5, "Power Usage" }, { 7, "EDR" }, { 8, "Glitches" }, { 9, "GPU Time" }, { 10, "Memory Bandwidth" },
 };
 static const NSInteger kLaraHUDModeCount = sizeof(kLaraHUDModes) / sizeof(kLaraHUDModes[0]);
 

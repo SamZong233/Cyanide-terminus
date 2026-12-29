@@ -74,11 +74,15 @@ for code, pack_path in PACKS.items():
     assert len(compiled) == len(set(compiled)), f"{code}: duplicate pattern"
     pattern_sets[code] = compiled
 
+# Packs that translate more than the shared copy. They still need all of it,
+# with the shared patterns in the same order.
+EXTENDED = {"zh-Hans"}
 for code in PACKS:
     missing = catalogs["de"] - catalogs[code]
-    extra = catalogs[code] - catalogs["de"]
+    extra = set() if code in EXTENDED else catalogs[code] - catalogs["de"]
     assert not (missing or extra), f"{code}: missing {sorted(missing)}; extra {sorted(extra)}"
-    assert pattern_sets[code] == pattern_sets["de"], f"{code}: pattern coverage or order differs"
+    shared = [p for p in pattern_sets[code] if code not in EXTENDED or p in pattern_sets["de"]]
+    assert shared == pattern_sets["de"], f"{code}: pattern coverage or order differs"
 
 impl = IMPL.read_text(encoding="utf-8")
 for symbol in ("CyanideLanguageInstall", "CyanideLocalized",

@@ -66,7 +66,7 @@
         : @"\n\nCyanide can't run here. Please uninstall it.";
     if (legacy) outcome = @"\n\nInstalling it replaces this app.";   // same bundle identifier
     message.text = [CyanideLocalized(settings_unsupported_message())
-        stringByAppendingString:experimental ? @"" : outcome];
+        stringByAppendingString:experimental ? @"" : CyanideLocalized(outcome)];
     message.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     message.adjustsFontForContentSizeCategory = YES;
     message.textColor = UIColor.secondaryLabelColor;
