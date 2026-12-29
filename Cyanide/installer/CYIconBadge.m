@@ -111,8 +111,8 @@ UIView *CYSectionHeaderView(NSString *title)
     [container addSubview:lbl];
 
     [NSLayoutConstraint activateConstraints:@[
-        [lbl.leadingAnchor  constraintEqualToAnchor:container.leadingAnchor constant:20.0],
-        [lbl.trailingAnchor constraintLessThanOrEqualToAnchor:container.trailingAnchor constant:-20.0],
+        [lbl.leadingAnchor  constraintEqualToAnchor:container.safeAreaLayoutGuide.leadingAnchor constant:20.0],
+        [lbl.trailingAnchor constraintLessThanOrEqualToAnchor:container.safeAreaLayoutGuide.trailingAnchor constant:-20.0],
         [lbl.topAnchor      constraintEqualToAnchor:container.topAnchor constant:16.0],
         [lbl.bottomAnchor   constraintEqualToAnchor:container.bottomAnchor constant:-6.0],
     ]];

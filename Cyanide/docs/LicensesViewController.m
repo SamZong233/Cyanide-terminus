@@ -28,8 +28,8 @@
         [texts addObject:text ?: CyanideLocalized([NSString stringWithFormat:@"%@ is missing from this build.", file])];
     }
 
-    UITextView *view = [[UITextView alloc] initWithFrame:self.view.bounds];
-    view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    UITextView *view = [[UITextView alloc] init];
+    view.translatesAutoresizingMaskIntoConstraints = NO;
     view.editable = NO;
     view.alwaysBounceVertical = YES;
     view.dataDetectorTypes = UIDataDetectorTypeLink;
@@ -41,6 +41,12 @@
     view.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
     view.text = [texts componentsJoinedByString:@"\n\n\n"];
     [self.view addSubview:view];
+    [NSLayoutConstraint activateConstraints:@[
+        [view.topAnchor      constraintEqualToAnchor:self.view.topAnchor],
+        [view.bottomAnchor   constraintEqualToAnchor:self.view.bottomAnchor],
+        [view.leadingAnchor  constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor],
+        [view.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor],
+    ]];
 }
 
 @end

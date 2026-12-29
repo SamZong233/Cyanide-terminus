@@ -187,6 +187,16 @@ static CYLocationRequestCompletion g_scene_intent_completion = nil;
 
 @implementation SceneDelegate
 
+// Turning the phone from one landscape side to the other changes neither size
+// nor insets, but the tabs move away from the camera.
+- (void)windowScene:(UIWindowScene *)windowScene
+    didUpdateEffectiveGeometry:(UIWindowSceneGeometry *)previousGeometry API_AVAILABLE(ios(26.0))
+{
+    if (windowScene.effectiveGeometry.interfaceOrientation == previousGeometry.interfaceOrientation) return;
+    UIView *root = self.window.rootViewController.viewIfLoaded;
+    [root setNeedsLayout];
+    [UIView animateWithDuration:0.3 animations:^{ [root layoutIfNeeded]; }];
+}
 
 - (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions {
     scene_note_session(session);   // before any request is judged (scene_request_launched_app)

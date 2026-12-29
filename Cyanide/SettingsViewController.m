@@ -13056,8 +13056,8 @@ static NSString *pm_chip_name(NSString *machine) {
         l.translatesAutoresizingMaskIntoConstraints = NO;
         [hdr addSubview:l];
         [NSLayoutConstraint activateConstraints:@[
-            [l.leadingAnchor constraintEqualToAnchor:hdr.leadingAnchor constant:pad],
-            [l.trailingAnchor constraintEqualToAnchor:hdr.trailingAnchor constant:-pad],
+            [l.leadingAnchor constraintEqualToAnchor:hdr.safeAreaLayoutGuide.leadingAnchor constant:pad],
+            [l.trailingAnchor constraintEqualToAnchor:hdr.safeAreaLayoutGuide.trailingAnchor constant:-pad],
             [l.topAnchor constraintEqualToAnchor:hdr.topAnchor constant:y],
         ]];
         return l;
@@ -13077,8 +13077,8 @@ static NSString *pm_chip_name(NSString *machine) {
     [seg addTarget:self action:@selector(sortChanged:) forControlEvents:UIControlEventValueChanged];
     [hdr addSubview:seg];
     [NSLayoutConstraint activateConstraints:@[
-        [seg.leadingAnchor  constraintEqualToAnchor:hdr.leadingAnchor constant:pad],
-        [seg.trailingAnchor constraintEqualToAnchor:hdr.trailingAnchor constant:-pad],
+        [seg.leadingAnchor  constraintEqualToAnchor:hdr.safeAreaLayoutGuide.leadingAnchor constant:pad],
+        [seg.trailingAnchor constraintEqualToAnchor:hdr.safeAreaLayoutGuide.trailingAnchor constant:-pad],
         [seg.topAnchor      constraintEqualToAnchor:hdr.topAnchor constant:70],
         [seg.heightAnchor   constraintEqualToConstant:30],
     ]];

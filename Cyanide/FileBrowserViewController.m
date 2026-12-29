@@ -3487,22 +3487,38 @@ static const NSUInteger kFBSizeShownItems = 100;
     }];
 }
 
+- (UIView *)footerWithText:(NSString *)text color:(UIColor *)color height:(CGFloat)height
+{
+    UIView *footer = [[UIView alloc] initWithFrame:CGRectMake(0, 0, self.tableView.bounds.size.width, height)];
+    UILabel *note = [UILabel new];
+    note.translatesAutoresizingMaskIntoConstraints = NO;
+    note.text = text;
+    note.font = [UIFont systemFontOfSize:13];
+    note.textColor = color;
+    note.numberOfLines = 0;
+    note.textAlignment = NSTextAlignmentCenter;
+    [footer addSubview:note];
+    NSLayoutConstraint *trailing = [note.trailingAnchor constraintEqualToAnchor:footer.safeAreaLayoutGuide.trailingAnchor constant:-16];
+    trailing.priority = UILayoutPriorityRequired - 1;   // before the table has its width
+    [NSLayoutConstraint activateConstraints:@[
+        [note.leadingAnchor constraintEqualToAnchor:footer.safeAreaLayoutGuide.leadingAnchor constant:16], trailing,
+        [note.topAnchor constraintEqualToAnchor:footer.topAnchor],
+        [note.bottomAnchor constraintEqualToAnchor:footer.bottomAnchor],
+    ]];
+    return footer;
+}
+
 - (void)applyFilter
 {
     NSString *q = [self.filter stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
     if ([self searchingSubfolders]) {
         self.shown = [self sorted:self.searchResults ?: @[]];
-        UILabel *note = nil;
+        UIView *note = nil;
         if (self.searchTruncated && self.shown.count) {
-            note = [UILabel new];
-            note.text = [NSString stringWithFormat:CyanideLocalized(@"Incomplete search. Showing %lu matches. Some folders were unreadable or a limit was reached (%lu results, %lu entries or %.0f s)."),
-                         (unsigned long)self.shown.count, (unsigned long)kFBSearchMaxResults,
-                         (unsigned long)kFBSearchMaxVisited, kFBSearchMaxSeconds];
-            note.font = [UIFont systemFontOfSize:13];
-            note.textColor = UIColor.secondaryLabelColor;
-            note.numberOfLines = 0;
-            note.textAlignment = NSTextAlignmentCenter;
-            note.frame = CGRectMake(0, 0, self.tableView.bounds.size.width, 64);
+            note = [self footerWithText:[NSString stringWithFormat:CyanideLocalized(@"Incomplete search. Showing %lu matches. Some folders were unreadable or a limit was reached (%lu results, %lu entries or %.0f s)."),
+                                         (unsigned long)self.shown.count, (unsigned long)kFBSearchMaxResults,
+                                         (unsigned long)kFBSearchMaxVisited, kFBSearchMaxSeconds]
+                                  color:UIColor.secondaryLabelColor height:64];
         }
         self.tableView.tableFooterView = note;
         [self.tableView reloadData];
@@ -3522,15 +3538,10 @@ static const NSUInteger kFBSizeShownItems = 100;
     }
     // A cut-short listing is a prefix of the folder, not all of it.
     if (self.listingIncomplete && self.entries.count) {
-        UILabel *note = [UILabel new];
-        note.text = [NSString stringWithFormat:@"Listing incomplete: only %lu entries are shown; reload or narrow the folder.",
-                     (unsigned long)self.entries.count];
-        note.font = [UIFont systemFontOfSize:13];
-        note.textColor = UIColor.systemOrangeColor;
-        note.numberOfLines = 0;
-        note.textAlignment = NSTextAlignmentCenter;
-        note.frame = CGRectMake(0, 0, self.tableView.bounds.size.width, 52);
-        self.tableView.tableFooterView = note;
+        self.tableView.tableFooterView =
+            [self footerWithText:[NSString stringWithFormat:@"Listing incomplete: only %lu entries are shown; reload or narrow the folder.",
+                                  (unsigned long)self.entries.count]
+                           color:UIColor.systemOrangeColor height:52];
     } else {
         self.tableView.tableFooterView = nil;
     }

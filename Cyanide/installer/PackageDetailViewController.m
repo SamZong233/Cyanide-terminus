@@ -421,17 +421,17 @@ typedef NS_ENUM(NSInteger, PackageDetailSection) {
     NSMutableArray<NSLayoutConstraint *> *cs = [NSMutableArray array];
     [cs addObjectsFromArray:@[
         [iconView.topAnchor      constraintEqualToAnchor:header.topAnchor constant:16.0],
-        [iconView.centerXAnchor  constraintEqualToAnchor:header.centerXAnchor],
+        [iconView.centerXAnchor  constraintEqualToAnchor:header.safeAreaLayoutGuide.centerXAnchor],
         [iconView.widthAnchor    constraintEqualToConstant:60.0],
         [iconView.heightAnchor   constraintEqualToConstant:54.0],
 
         [nameLabel.topAnchor      constraintEqualToAnchor:iconView.bottomAnchor constant:12.0],
-        [nameLabel.leadingAnchor  constraintEqualToAnchor:header.leadingAnchor constant:16.0],
-        [nameLabel.trailingAnchor constraintEqualToAnchor:header.trailingAnchor constant:-16.0],
+        [nameLabel.leadingAnchor  constraintEqualToAnchor:header.safeAreaLayoutGuide.leadingAnchor constant:16.0],
+        [nameLabel.trailingAnchor constraintEqualToAnchor:header.safeAreaLayoutGuide.trailingAnchor constant:-16.0],
 
         [subLabel.topAnchor       constraintEqualToAnchor:nameLabel.bottomAnchor constant:3.0],
-        [subLabel.leadingAnchor   constraintEqualToAnchor:header.leadingAnchor constant:16.0],
-        [subLabel.trailingAnchor  constraintEqualToAnchor:header.trailingAnchor constant:-16.0],
+        [subLabel.leadingAnchor   constraintEqualToAnchor:header.safeAreaLayoutGuide.leadingAnchor constant:16.0],
+        [subLabel.trailingAnchor  constraintEqualToAnchor:header.safeAreaLayoutGuide.trailingAnchor constant:-16.0],
     ]];
 
     // Anchor the *last* element to the bottom so the header self-sizes. Bumped
@@ -441,7 +441,7 @@ typedef NS_ENUM(NSInteger, PackageDetailSection) {
     if (badge) {
         [cs addObjectsFromArray:@[
             [badge.topAnchor       constraintEqualToAnchor:subLabel.bottomAnchor constant:12.0],
-            [badge.centerXAnchor   constraintEqualToAnchor:header.centerXAnchor],
+            [badge.centerXAnchor   constraintEqualToAnchor:header.safeAreaLayoutGuide.centerXAnchor],
             [badge.bottomAnchor    constraintEqualToAnchor:header.bottomAnchor constant:-14.0],
         ]];
     } else {

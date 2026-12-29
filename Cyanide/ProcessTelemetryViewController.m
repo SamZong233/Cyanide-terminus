@@ -369,8 +369,10 @@ typedef NS_ENUM(NSInteger, CNProcSort) {
         self.summaryHeader.frame = frame;
         self.tableView.tableHeaderView = self.summaryHeader;
     }
-    self.headerTitleLabel.frame = CGRectMake(16, 10, width - 32, 20);
-    self.headerDetailLabel.frame = CGRectMake(16, 32, width - 32, 44);
+    UIEdgeInsets safe = self.view.safeAreaInsets;
+    CGFloat left = safe.left + 16, textWidth = width - safe.left - safe.right - 32;
+    self.headerTitleLabel.frame = CGRectMake(left, 10, textWidth, 20);
+    self.headerDetailLabel.frame = CGRectMake(left, 32, textWidth, 44);
 }
 
 - (void)buildEmptyState
