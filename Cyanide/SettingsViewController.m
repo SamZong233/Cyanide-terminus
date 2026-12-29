@@ -550,7 +550,7 @@ static double settings_drag_coefficient_value(NSUserDefaults *d)
     return settings_number_row_normalized_value(bounds, value);
 }
 
-// Lock Screen Duration: seconds the lock screen stays awake before it dims and
+// Lock Screen Wake Duration: seconds the lock screen stays awake before it dims and
 // sleeps. Clamped to a sane range; defaults to 60s.
 static const NSInteger kSettingsLockDurationMin     = 5;
 static const NSInteger kSettingsLockDurationMax     = 3600;
@@ -3919,7 +3919,7 @@ static void settings_terminal_kexploit_cleanup_sync_internal(const char *reason)
     @synchronized (settings_rc_lock()) {
         if (g_springboard_rc_ready) {
             // An action that left the channel open (Automation Banners probe,
-            // Lock Screen Duration read, ...) is usually followed by the 5 s
+            // Lock Screen Wake Duration read, ...) is usually followed by the 5 s
             // idle detach, so KRW rests in launchd when the app is closed.
             // Without it the tweak stops fail and destroy can't sign the
             // synthetic thread's exit: it stays parked at 0x401 and
@@ -5148,7 +5148,7 @@ static SettingsDarkTweaksResult settings_apply_dark_tweaks_from_defaults_locked(
     return result;
 }
 
-// Manual apply for Lock Screen Duration (structured like the OTA disabler):
+// Manual apply for Lock Screen Wake Duration (structured like the OTA disabler):
 // opens a SpringBoard RemoteCall session, writes the SBMinimumLockscreenIdleTime
 // preference, and leaves the rest to the respring the caller offers. Passing 0
 // removes the floor. Takes effect on the next respring and persists.
@@ -5168,7 +5168,7 @@ static bool settings_apply_lock_screen_duration_body(long long seconds)
             ok = darksword_tweak_extend_lockscreen_duration_in_session(seconds);
             // Saved: the respring question comes next, and a respring needs
             // this connection. The question closes it otherwise.
-            if (!ok) settings_close_springboard_session_locked("Lock Screen Duration failed");
+            if (!ok) settings_close_springboard_session_locked("Lock Screen Wake Duration failed");
         }
     }
     settings_notify_package_queue_changed_async();
@@ -5247,7 +5247,7 @@ static BOOL settings_read_lock_screen_duration_file(long long *seconds)
     return YES;
 }
 
-// Reads the configured Lock Screen Duration floor from inside SpringBoard.
+// Reads the configured Lock Screen Wake Duration floor from inside SpringBoard.
 // Returns seconds (>0), 0 when stock/unset, or a negative sentinel:
 //   -3 = another action is running, -2 = no kernel access, -1 = channel/read error.
 static long long settings_read_lock_screen_duration(void)
@@ -5271,7 +5271,7 @@ static long long settings_read_lock_screen_duration(void)
                 return -1;
             }
             long long seconds = darksword_tweak_read_lockscreen_duration_in_session();
-            settings_close_springboard_session_locked("Lock Screen Duration read");
+            settings_close_springboard_session_locked("Lock Screen Wake Duration read");
             return seconds;
         }
     } @finally {
@@ -16315,7 +16315,7 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
     __weak typeof(self) weakSelf = self;
     if (file_access_applies()) {
         // A run is only needed when this boot has no file access yet.
-        settings_show_activity_progress(@"Lock Screen Duration", nil, 60.0);
+        settings_show_activity_progress(@"Lock Screen Wake Duration", nil, 60.0);
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             BOOL writable = cy_lock_duration_ready();
             dispatch_async(dispatch_get_main_queue(), ^{
@@ -16323,14 +16323,14 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
                 __strong typeof(weakSelf) strongSelf = weakSelf;
                 if (!strongSelf) return;
                 if (writable) { [strongSelf performLockScreenDurationApply:remove]; return; }
-                settings_ensure_explicit_krw_async(strongSelf, @"Lock Screen Duration", ^(BOOL ready) {
+                settings_ensure_explicit_krw_async(strongSelf, @"Lock Screen Wake Duration", ^(BOOL ready) {
                     if (ready) [weakSelf performLockScreenDurationApply:remove];
                 });
             });
         });
         return;
     }
-    settings_ensure_explicit_krw_async(self, @"Lock Screen Duration", ^(BOOL ready) {
+    settings_ensure_explicit_krw_async(self, @"Lock Screen Wake Duration", ^(BOOL ready) {
         if (ready) [weakSelf performLockScreenDurationApply:remove];
     });
 }
@@ -16339,11 +16339,11 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
 {
     NSUserDefaults *d = [NSUserDefaults standardUserDefaults];
     long long seconds = remove ? 0 : settings_lock_duration_value(d);
-    if (file_access_applies()) settings_show_activity_progress(@"Lock Screen Duration", nil, 60.0);
-    else settings_show_springboard_progress(@"Lock Screen Duration");
+    if (file_access_applies()) settings_show_activity_progress(@"Lock Screen Wake Duration", nil, 60.0);
+    else settings_show_springboard_progress(@"Lock Screen Wake Duration");
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
-        log_user("[LSD] %s lock screen duration%s.\n",
+        log_user("[LSD] %s lock screen wake duration%s.\n",
                  remove ? "Removing" : "Applying",
                  remove ? "" : "");
         BOOL ok = settings_apply_lock_screen_duration(seconds);
@@ -16355,7 +16355,7 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
             if (!strongSelf) return;
             if (!ok) {
                 UIAlertController *err = [UIAlertController
-                    alertControllerWithTitle:@"Lock Screen Duration"
+                    alertControllerWithTitle:@"Lock Screen Wake Duration"
                                      message:file_access_applies() ? @"The file could not be written."
                                          : @"Could not write the setting. Run the chain first, then try again."
                               preferredStyle:UIAlertControllerStyleAlert];
@@ -16364,7 +16364,7 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
                 return;
             }
             NSString *msg = remove
-                ? @"Lock screen duration cleared. Respring now to apply?"
+                ? @"Lock screen wake duration cleared. Respring now to apply?"
                 : [NSString stringWithFormat:@"Lock screen will stay awake for %lld seconds. Respring now to apply?", seconds];
             [strongSelf presentRespringPromptWithTitle:@"Applied" message:msg];
         });
@@ -16373,7 +16373,7 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
 
 - (void)runLockScreenDurationRead
 {
-    settings_show_activity_progress(@"Lock Screen Duration", @"Reading the current value…", 60.0);
+    settings_show_activity_progress(@"Lock Screen Wake Duration", @"Reading the current value…", 60.0);
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         long long seconds = 0;
@@ -16386,7 +16386,7 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
                 [strongSelf showLockScreenDurationValue:seconds];
                 return;
             }
-            settings_ensure_explicit_krw_async(strongSelf, @"Lock Screen Duration", ^(BOOL ready) {
+            settings_ensure_explicit_krw_async(strongSelf, @"Lock Screen Wake Duration", ^(BOOL ready) {
                 if (ready) [weakSelf performLockScreenDurationRead];
             });
         });
@@ -16395,8 +16395,8 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
 
 - (void)performLockScreenDurationRead
 {
-    if (file_access_applies()) settings_show_activity_progress(@"Lock Screen Duration", nil, 60.0);
-    else settings_show_springboard_progress(@"Lock Screen Duration");
+    if (file_access_applies()) settings_show_activity_progress(@"Lock Screen Wake Duration", nil, 60.0);
+    else settings_show_springboard_progress(@"Lock Screen Wake Duration");
     __weak typeof(self) weakSelf = self;
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         long long v = settings_read_lock_screen_duration();
@@ -16419,7 +16419,7 @@ static NSString * const kGlassChoicePrefix = @"GlassChoice.";
     else              msg = [NSString stringWithFormat:
         @"Configured floor: %lld seconds.\n\nThis is the value written to SpringBoard (SBMinimumLockscreenIdleTime). It takes effect after a respring.", v];
     UIAlertController *ac = [UIAlertController
-        alertControllerWithTitle:@"Lock Screen Duration"
+        alertControllerWithTitle:@"Lock Screen Wake Duration"
                          message:msg
                   preferredStyle:UIAlertControllerStyleAlert];
     [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
@@ -17349,13 +17349,13 @@ static NSUInteger settings_tab_index_for_title(UITabBarController *tab, NSString
         @{ @"kind": @"number",
            @"key": kSettingsLockDurationValue,
            @"title": @"Duration",
-           @"subtitle": @"Seconds the lock screen stays awake before it dims and sleeps, while you read notifications. Separate from Settings > Auto-Lock. Default 60, min 5, max 3600. Face ID gaze can keep it on longer.",
+           @"subtitle": @"Seconds the lock screen stays on after it wakes, before it dims and sleeps. Separate from Settings > Auto-Lock. Default 60, min 5, max 3600. Face ID gaze can keep it on longer.",
            @"min": @(kSettingsLockDurationMin),
            @"max": @(kSettingsLockDurationMax),
            @"step": @1, @"unit": @"s",
            @"default": @(kSettingsLockDurationDefault) },
         @{ @"kind": @"button", @"action": @"lockdur-apply",
-           @"title": @"Apply Lock Screen Duration",
+           @"title": @"Apply Lock Screen Wake Duration",
            @"subtitle": @"Writes the value and offers a respring to apply it." },
         @{ @"kind": @"button", @"action": @"lockdur-remove",
            @"title": @"Remove (restore stock)",
@@ -18116,7 +18116,7 @@ static const NSInteger kPasscodePreviewRow = 1;
 - (NSArray<NSDictionary *> *)allOneTimeBundleRows
 {
     NSArray<NSDictionary *> *rows = @[
-        @{ @"title": @"Lock Screen Duration", @"icon": @"lock.rectangle.on.rectangle",       @"color": [UIColor systemIndigoColor], @"section": @(SectionLockScreenDuration) },
+        @{ @"title": @"Lock Screen Wake Duration", @"icon": @"lock.rectangle.on.rectangle",       @"color": [UIColor systemIndigoColor], @"section": @(SectionLockScreenDuration) },
         @{ @"title": @"Automation Banners", @"icon": @"bell.slash.fill",      @"color": [UIColor systemOrangeColor], @"section": @(SectionAutomationBanners) },
         @{ @"title": @"Passcode Style",     @"icon": @"circle.grid.3x3.fill",                @"color": [UIColor systemPinkColor],   @"section": @(SectionPasscodeTheme) },
         @{ @"title": @"OTA Updates",       @"icon": @"icloud.slash.fill",    @"color": [UIColor systemGrayColor],   @"section": @(SectionOTA) },
@@ -18413,7 +18413,7 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
         return CyanideLocalized(@"Overrides _UIAnimationDragCoefficient in SpringBoard. Type the raw coefficient: 1.00 = stock, 0.50 = 2× faster, 0.25 = 4× faster, minimum 0.01. Originally from kolbicz/DarkSword-Tweaks.");
     }
     if (s == SectionLockScreenDuration) {
-        return CyanideLocalized(@"Extends the lock screen's own dim-then-sleep timer (separate from Settings > Auto-Lock) so you get more time to read notifications. Type the exact seconds, then tap Apply — it writes the SpringBoard preference SBMinimumLockscreenIdleTime (a global floor) and offers a respring to apply it. Like OTA Updates it is a manual action; the value persists across respring and reboot. Tap Remove to restore stock. Run the chain at least once first so kernel access is active.");
+        return CyanideLocalized(@"Keeps the lock screen on longer after it wakes, so you get more time to read notifications. Separate from Settings > Auto-Lock, which applies while the phone is unlocked. Type the exact seconds, then tap Apply — it writes the SpringBoard preference SBMinimumLockscreenIdleTime (a global floor) and offers a respring to apply it. Like OTA Updates it is a manual action; the value persists across respring and reboot. Tap Remove to restore stock. Run the chain at least once first so kernel access is active.");
     }
     if (s == SectionLayoutExtras) {
         NSInteger major = [[NSProcessInfo processInfo] operatingSystemVersion].majorVersion;
@@ -18510,7 +18510,7 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
         }
         return CyanideLocalized(@"Blocks or restores the launchd jobs that run over-the-air system updates. "
                @"Tap Disable OTA Updates to block them or Enable OTA Updates to restore them — "
-               @"like Lock Screen Duration these are manual actions, written immediately with no "
+               @"like Lock Screen Wake Duration these are manual actions, written immediately with no "
                @"Run or Apply step, and the state persists across reboots. Read Current Status "
                @"reports whether the update daemons are currently blocked. "
                @"If kernel access isn't active yet, Cyanide asks before running Terminus "

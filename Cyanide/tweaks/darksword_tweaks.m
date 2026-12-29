@@ -2264,7 +2264,7 @@ void darksword_tweak_double_tap_check_in_session(const char *when)
            when, reachable, covered, broken, unknown);
 }
 
-// Extend Lock Screen Duration.
+// Lock Screen Wake Duration.
 //
 // The lock screen's dim-then-sleep floor is the SpringBoard preference
 // `SBMinimumLockscreenIdleTime` (domain com.apple.springboard), read by

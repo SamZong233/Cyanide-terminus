@@ -249,7 +249,7 @@
 		<string>Änderungen anwenden?</string>
 		<key>Apply Installer changes right away</key>
 		<string>Installer-Änderungen sofort anwenden</string>
-		<key>Apply Lock Screen Duration</key>
+		<key>Apply Lock Screen Wake Duration</key>
 		<string>Sperrbildschirm-Dauer anwenden</string>
 		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
 		<string>Nur diesen Tweak jetzt anwenden? Der Rest der Warteschlange bleibt unverändert.</string>
@@ -675,7 +675,7 @@
 		<string>Ortungsdienste aktiviert</string>
 		<key>Location Simulator</key>
 		<string>Standort-Simulator</string>
-		<key>Lock Screen Duration</key>
+		<key>Lock Screen Wake Duration</key>
 		<string>Sperrbildschirm-Dauer</string>
 		<key>Log</key>
 		<string>Protokoll</string>

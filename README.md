@@ -33,7 +33,7 @@ Installed from the in-app Installer, except the one-shot tweaks under
 [Settings → One-Time Changes](#settings--one-time-changes). Most tweaks are applied in memory for the
 current boot, and a respring undoes them. A few write files or system settings
 that last beyond a respring or reboot: the OTA blocker, the call recording
-sound, Passcode Style, Lock Screen Duration, Parallax, AirDrop for
+sound, Passcode Style, Lock Screen Wake Duration, Parallax, AirDrop for
 Everyone, Automation Banners, Watch Pairing, Supervision and the Daemon Manager stay until you switch them off in Cyanide, and
 the Cache Cleaner deletes what you select.
 
@@ -148,7 +148,7 @@ These write a file or setting once, so they are not in the Installer.
 
 | Tweak | What it does |
 | --- | --- |
-| **Lock Screen Duration** | Keep the lock screen awake longer |
+| **Lock Screen Wake Duration** | Keep the lock screen on longer after it wakes |
 | **Parallax** | Stop the wallpaper and icons from moving when you tilt the phone (iOS 27) |
 | **AirDrop for Everyone** | Remove the 10-minute limit on receiving from everyone (iOS 27) |
 | **Automation Banners** | Hide Shortcuts' "Running your automation" banner |

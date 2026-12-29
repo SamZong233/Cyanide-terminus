@@ -1821,7 +1821,7 @@ $1</string>
 		<string>要应用更改吗？</string>
 		<key>Apply Installer changes right away</key>
 		<string>更改后立即应用</string>
-		<key>Apply Lock Screen Duration</key>
+		<key>Apply Lock Screen Wake Duration</key>
 		<string>应用锁屏点亮持续时长</string>
 		<key>Apply only this tweak now? The rest of the queue stays as it is.</key>
 		<string>要现在只应用这个插件吗？队列中的其他项目保持不变。</string>
@@ -2247,7 +2247,7 @@ $1</string>
 		<string>定位服务已开启</string>
 		<key>Location Simulator</key>
 		<string>位置模拟</string>
-		<key>Lock Screen Duration</key>
+		<key>Lock Screen Wake Duration</key>
 		<string>锁屏点亮持续时长</string>
 		<key>Log</key>
 		<string>日志</string>
@@ -5372,7 +5372,7 @@ Save anything open and restart the iPhone proactively; a controlled reboot beats
 		<string>清除已载入的插件</string>
 		<key>Could not write the setting. Run the chain first, then try again.</key>
 		<string>无法写入设置。请先运行漏洞利用链，然后重试。</string>
-		<key>Lock screen duration cleared. Respring now to apply?</key>
+		<key>Lock screen wake duration cleared. Respring now to apply?</key>
 		<string>已清除锁屏点亮持续时长。现在注销以生效吗？</string>
 		<key>Applied</key>
 		<string>已应用</string>
@@ -5546,8 +5546,8 @@ Use Nominal for daily use, then raise it only when you want stronger throttling.
 		<string>除非要配对使用旧款 S 系列芯片的手表（例如 Series 3），否则请勿改动。</string>
 		<key>Leave this alone unless switching between multiple older paired watches is not working.</key>
 		<string>除非在多只已配对的旧款手表之间切换时出现问题，否则请勿改动。</string>
-		<key>Seconds the lock screen stays awake before it dims and sleeps, while you read notifications. Separate from Settings &gt; Auto-Lock. Default 60, min 5, max 3600. Face ID gaze can keep it on longer.</key>
-		<string>查看通知时，锁定屏幕在变暗并休眠之前保持唤醒的秒数。与“设置 &gt; 自动锁定”无关。默认 60，最小 5，最大 3600。面容 ID 检测到你在注视时，屏幕可能亮得更久。</string>
+		<key>Seconds the lock screen stays on after it wakes, before it dims and sleeps. Separate from Settings &gt; Auto-Lock. Default 60, min 5, max 3600. Face ID gaze can keep it on longer.</key>
+		<string>锁屏点亮后，在变暗并休眠之前保持亮屏的秒数。与“设置 &gt; 自动锁定”无关。默认 60，最小 5，最大 3600。面容 ID 检测到你在注视时，屏幕可能亮得更久。</string>
 		<key>Writes the value and offers a respring to apply it.</key>
 		<string>写入此值，并提示注销以生效。</string>
 		<key>Clears the floor; offers a respring to apply.</key>
@@ -5652,8 +5652,8 @@ Use Nominal for daily use, then raise it only when you want stronger throttling.
 		<string>SpringBoard 插件（最初来自 DarkSword-Tweaks 合集）。这些插件修补的是 SpringBoard 的内存：关闭某个插件后，它仍会保持生效，直到下次注销。</string>
 		<key>Overrides _UIAnimationDragCoefficient in SpringBoard. Type the raw coefficient: 1.00 = stock, 0.50 = 2× faster, 0.25 = 4× faster, minimum 0.01. Originally from kolbicz/DarkSword-Tweaks.</key>
 		<string>覆盖 SpringBoard 中的 _UIAnimationDragCoefficient。请直接输入系数：1.00 为系统默认，0.50 为 2 倍速，0.25 为 4 倍速，最小值为 0.01。最初来自 kolbicz/DarkSword-Tweaks。</string>
-		<key>Extends the lock screen's own dim-then-sleep timer (separate from Settings &gt; Auto-Lock) so you get more time to read notifications. Type the exact seconds, then tap Apply — it writes the SpringBoard preference SBMinimumLockscreenIdleTime (a global floor) and offers a respring to apply it. Like OTA Updates it is a manual action; the value persists across respring and reboot. Tap Remove to restore stock. Run the chain at least once first so kernel access is active.</key>
-		<string>延长锁屏界面点亮后的停留时间，让你有更多时间查看通知。与“设置 &gt; 自动锁定”无关，那一项管的是解锁后多久自动锁屏。请输入具体秒数，然后轻点“应用”：Cyanide 会写入 SpringBoard 偏好设置 SBMinimumLockscreenIdleTime（全局最短时长），并提示注销以生效。与“OTA 更新”一样，这是手动操作；注销和重启后，此值仍然保留。轻点“移除”可恢复系统默认。请先至少运行一次漏洞利用链，以获得内核访问权限。</string>
+		<key>Keeps the lock screen on longer after it wakes, so you get more time to read notifications. Separate from Settings &gt; Auto-Lock, which applies while the phone is unlocked. Type the exact seconds, then tap Apply — it writes the SpringBoard preference SBMinimumLockscreenIdleTime (a global floor) and offers a respring to apply it. Like OTA Updates it is a manual action; the value persists across respring and reboot. Tap Remove to restore stock. Run the chain at least once first so kernel access is active.</key>
+		<string>延长锁屏界面点亮后的停留时间，让你有更多时间查看通知。与“设置 &gt; 自动锁定”无关，那一项只在手机解锁使用时生效。请输入具体秒数，然后轻点“应用”：Cyanide 会写入 SpringBoard 偏好设置 SBMinimumLockscreenIdleTime（全局最短时长），并提示注销以生效。与“OTA 更新”一样，这是手动操作；注销和重启后，此值仍然保留。轻点“移除”可恢复系统默认。请先至少运行一次漏洞利用链，以获得内核访问权限。</string>
 		<key>Adds extra padding and icon scaling on top of the stock home/dock layout. New apps and pages use it too. Icons keep their proportions; padding moves them closer together, so with a lot of padding also lower the icon scale. Widgets keep their size. Hit Run to apply; values aren't persisted across respring.</key>
 		<string>在系统自带的主屏幕和程序坞布局基础上，增加额外边距并缩放图标。新增的 App 和页面同样适用。图标保持原有比例；增加边距会让图标靠得更近，因此边距较大时请同时调低图标缩放比例。小组件大小不变。轻点“运行”即可应用；注销后这些数值不会保留。</string>
 		<key>Adds extra padding and per-icon scaling on top of the stock home/dock layout. Defaults are zero padding and 100% scale (no change). Toggle Enable on and hit Run to apply; values aren't persisted across respring.</key>
@@ -5726,7 +5726,7 @@ Credits: forcequitOS for Stasis, ichitaso for OTADisabler.</key>
 致谢：forcequitOS 的 Stasis，ichitaso 的 OTADisabler。</string>
 		<key>This iOS version force-enables the Software Update daemons (DisableAllowed=false in the board's jetsam properties), so launchd starts them even when disabled.plist lists them. Disabling the other update labels cannot stop updates. Cyanide does not offer this switch on this device.</key>
 		<string>此 iOS 版本会强制启用软件更新守护进程（主板的 jetsam 属性中 DisableAllowed=false），即使 disabled.plist 中列出了它们，launchd 仍会启动。只禁用其他更新任务无法阻止更新，因此 Cyanide 在这台设备上不提供此开关。</string>
-		<key>Blocks or restores the launchd jobs that run over-the-air system updates. Tap Disable OTA Updates to block them or Enable OTA Updates to restore them — like Lock Screen Duration these are manual actions, written immediately with no Run or Apply step, and the state persists across reboots. Read Current Status reports whether the update daemons are currently blocked. If kernel access isn't active yet, Cyanide asks before running Terminus and shows the exploit log and OTA progress. Edits launchd disabled.plist; a reboot or userspace restart is required for changes to take effect. A failed or partial write can affect which system services start, so use this at your own risk.</key>
+		<key>Blocks or restores the launchd jobs that run over-the-air system updates. Tap Disable OTA Updates to block them or Enable OTA Updates to restore them — like Lock Screen Wake Duration these are manual actions, written immediately with no Run or Apply step, and the state persists across reboots. Read Current Status reports whether the update daemons are currently blocked. If kernel access isn't active yet, Cyanide asks before running Terminus and shows the exploit log and OTA progress. Edits launchd disabled.plist; a reboot or userspace restart is required for changes to take effect. A failed or partial write can affect which system services start, so use this at your own risk.</key>
 		<string>阻止或恢复负责 OTA（无线）系统更新的 launchd 任务。轻点“停用 OTA 更新”即可阻止，轻点“启用 OTA 更新”即可恢复。与“锁屏点亮持续时长”一样，这些是手动操作，会立即写入，无需运行或应用，重启后状态依然保留。“读取当前状态”会显示更新守护进程目前是否被阻止。如果尚无内核访问权限，Cyanide 会先询问再运行 Terminus，并显示漏洞利用日志和 OTA 操作进度。此功能会修改 launchd 的 disabled.plist；需要重启设备或重启用户空间才能生效。写入失败或不完整可能影响哪些系统服务能够启动，请自行承担使用风险。</string>
 		<key>Changes the watchOS pairing range saved on this iPhone.
 
@@ -7060,7 +7060,7 @@ Credits: abooodix0 for the SysMetricMeasurement research.</key>
 		<string>轻点队列中的插件即可更改其设置，也可以只应用队列中的某一个插件。</string>
 		<key>To apply more tweaks after a run, close Cyanide and open it again. Cyanide now tells you this instead of hanging or asking for a restart.</key>
 		<string>运行结束后如需应用更多插件，请关闭 Cyanide 后重新打开。Cyanide 现在会明确提示，而不再卡住或要求重启设备。</string>
-		<key>Lock Screen Duration now works on the iPhone 11 Pro with iOS 27.2.1.</key>
+		<key>Lock Screen Wake Duration now works on the iPhone 11 Pro with iOS 27.2.1.</key>
 		<string>“锁屏点亮持续时长”现已可在运行 iOS 27.2.1 的 iPhone 11 Pro 上使用。</string>
 		<key>Auto-add selected app to Dock keeps WhatsApp when you choose it.</key>
 		<string>选择 WhatsApp 后，“自动将所选 App 添加到程序坞”会保留该选择。</string>
@@ -7082,7 +7082,7 @@ Credits: abooodix0 for the SysMetricMeasurement research.</key>
 		<string>“进程查看器”重新支持 iOS 27，可显示 CPU 占用，且无需先运行。</string>
 		<key>Several file tools are available on iOS 27, including Supervision, MobileGestalt, Daemon Manager and System Cleanup. Most aren't confirmed on a phone yet.</key>
 		<string>iOS 27 上现已提供多个文件工具，包括监督、MobileGestalt、守护进程管理器和系统清理。其中大多数尚未在真机上确认。</string>
-		<key>Fixed the phone freezing after setting Lock Screen Duration.</key>
+		<key>Fixed the phone freezing after setting Lock Screen Wake Duration.</key>
 		<string>修复了设置“锁屏点亮持续时长”后手机卡死的问题。</string>
 		<key>The update check now finds beta versions.</key>
 		<string>检查更新现在可以发现测试版。</string>

@@ -457,7 +457,7 @@ static const NSInteger kSecCarrierAlias     = SectionCarrierAlias;
 
         // One-shot tweaks are not packages: they write a file or setting once and
         // have nothing to keep applied, so they live only in Settings › One-Time Changes
-        // (Lock Screen Duration, Automation Banners, Passcode Style, OTA Updates,
+        // (Lock Screen Wake Duration, Automation Banners, Passcode Style, OTA Updates,
         // Watch Pairing, Call Recording Sound, Hide Home Bar).
         list = @[
             statBar,
