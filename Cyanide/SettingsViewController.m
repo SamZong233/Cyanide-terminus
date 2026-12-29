@@ -20780,60 +20780,15 @@ didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls
         if (!text) text = [NSString stringWithFormat:@"Failed to read log: %@", err.localizedDescription ?: @"unreadable file"];
     }
 
-    UIViewController *vc = [[UIViewController alloc] init];
+    LogViewController *vc = [[LogViewController alloc] init];
     vc.title = @"Log";
-    vc.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
-
-    UITextView *tv = [[UITextView alloc] init];
-    tv.translatesAutoresizingMaskIntoConstraints = NO;
-    tv.editable = NO;
-    tv.font = [UIFont monospacedSystemFontOfSize:11.0 weight:UIFontWeightRegular];
-    tv.textColor = UIColor.labelColor;
-    tv.backgroundColor = UIColor.systemGroupedBackgroundColor;
-    tv.text = text;
-    [vc.view addSubview:tv];
-    [NSLayoutConstraint activateConstraints:@[
-        [tv.topAnchor      constraintEqualToAnchor:vc.view.safeAreaLayoutGuide.topAnchor],
-        [tv.bottomAnchor   constraintEqualToAnchor:vc.view.safeAreaLayoutGuide.bottomAnchor],
-        [tv.leadingAnchor  constraintEqualToAnchor:vc.view.leadingAnchor constant:16.0],
-        [tv.trailingAnchor constraintEqualToAnchor:vc.view.trailingAnchor constant:-16.0],
-    ]];
-
+    vc.fileText = text;
     [self.navigationController pushViewController:vc animated:YES];
 }
 
 - (void)openShareLog
 {
-    NSString *logPath = log_most_recent_session_path();
-    if (!logPath.length) {
-        UIAlertController *ac = [UIAlertController alertControllerWithTitle:@"No Log Yet"
-                                                                     message:@"Run a chain once, then come back to share the latest diagnostic log."
-                                                              preferredStyle:UIAlertControllerStyleAlert];
-        [ac addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
-        [self presentViewController:ac animated:YES completion:nil];
-        return;
-    }
-
-    NSURL *logURL = [NSURL fileURLWithPath:logPath];
-    NSString *appVersion = settings_app_version_string();
-    NSString *iosVersion = [UIDevice currentDevice].systemVersion ?: @"unknown";
-    struct utsname info; uname(&info);
-    NSString *machine = [NSString stringWithUTF8String:info.machine] ?: @"unknown";
-    NSString *summary = [NSString stringWithFormat:@"Cyanide diagnostic log\nCyanide %@ · iOS %@ · %@",
-                         appVersion, iosVersion, machine];
-
-    UIActivityViewController *vc = [[UIActivityViewController alloc] initWithActivityItems:@[summary, logURL]
-                                                                     applicationActivities:nil];
-    UIPopoverPresentationController *popover = vc.popoverPresentationController;
-    if (popover) {
-        popover.sourceView = self.view;
-        popover.sourceRect = CGRectMake(CGRectGetMidX(self.view.bounds),
-                                        CGRectGetMidY(self.view.bounds),
-                                        1.0,
-                                        1.0);
-        popover.permittedArrowDirections = 0;
-    }
-    [self presentViewController:vc animated:YES completion:nil];
+    log_share(self, nil);
 }
 
 // Shares <Documents>/live.log, the continuous log of every line across runs
