@@ -7276,6 +7276,24 @@ Set the names in the tweak's settings. The first run finds your carriers, or typ
 名称与运营商关联，切换 eSIM 卡槽后仍会正确显示。此插件只更改显示名称，不影响运营商选择、信号或服务。
 
 请在插件设置中编辑名称。首次运行时会查找运营商，你也可以手动输入状态栏中显示的运营商名称。运行完成前，请保持 Cyanide 打开并让屏幕保持点亮。更改仅在内存中生效，注销后需重新运行 Cyanide。</string>
+		<key>Show Get Started</key>
+		<string>显示“开始使用”</string>
+		<key>The Get Started card on the Home tab.</key>
+		<string>在“首页”标签页显示“开始使用”卡片。</string>
+		<key>Applying Changes…</key>
+		<string>正在应用更改…</string>
+		<key>Tap to see the progress</key>
+		<string>轻点查看进度</string>
+		<key>turning off 120 Hz ProMotion</key>
+		<string>关闭 120 Hz ProMotion</string>
+		<key>This iOS version force-enables %@: launchd starts them even when disabled.plist lists them. They cannot be turned off and are not offered here.</key>
+		<string>当前 iOS 版本会强制启用以下守护进程：%@。即使它们已列入 disabled.plist，launchd 仍会启动它们。由于无法停用，这里不显示相应的开关。</string>
+		<key>Services other parts of iOS rely on. Disabling them is more likely to cause problems.</key>
+		<string>iOS 的其他功能依赖这些服务，停用后更容易出现问题。</string>
+		<key>Disabling system daemons is at your own risk. If iOS can't finish starting, only a restore fixes it: it erases the device unless you have a backup and installs the newest iOS, which Cyanide most likely doesn't support. Change one thing at a time.</key>
+		<string>停用系统守护进程需自行承担风险。如果 iOS 无法正常启动，只能通过恢复设备来修复。恢复设备会抹掉所有数据，并安装最新版 iOS。如果没有备份，数据将无法找回。Cyanide 很可能不支持该版本。请每次只更改一项设置。</string>
+		<key>Experimental: work-in-progress. Expect SpringBoard crashes, dropped notifications, layout glitches, and breakage between Cyanide builds. Don't rely on it for anything important.</key>
+		<string>这项实验性功能仍在开发中，可能会导致 SpringBoard 崩溃、通知丢失或布局异常，也可能在更换 Cyanide 构建后失效。处理重要事务时，请勿依赖此功能。</string>
 	</dict>
 </dict>
 </plist>
