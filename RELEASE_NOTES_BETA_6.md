@@ -1,6 +1,6 @@
 # Cyanide Terminus — Beta 6
 
-> ⚠️ **Still an early beta.** On iOS 27, a tweak run can crash or restart your device. Most tweaks last until the next respring or reboot, but tools that change files or settings, such as Block Updates and Lock Screen Duration, stay on until you undo them. Back up anything important first.
+> ⚠️ **Still an early beta.** On iOS 27, a tweak run can crash or restart your device. Most tweaks last until the next respring or reboot, but tools that change files or settings, such as Block Updates and Lock Screen Wake Duration, stay on until you undo them. Back up anything important first.
 
 Beta 6 brings tweaks to the iPhone 16 family and the iPhone 15 Pro Max on iOS 27.2.1, and to a first iPad, the iPad Air 5. iPad Dock works on iOS 27, the iPad gets its own landscape grid, and an Experimental mode lets you try devices nobody has confirmed yet.
 
@@ -38,7 +38,7 @@ Some devices have everything Cyanide needs, but nobody has confirmed them. They 
 
 - **iPad Dock** works on iOS 27, tested on an iPhone 17 Pro Max with 27.0.1. It is for iPhone only, since iPads already have this Dock.
 - **Landscape grid on iPad:** SBCustomizer can use its own number of columns and rows in landscape. Choose at least as many places as in portrait. Otherwise the last icons on a full page only appear in portrait.
-- **One-Time Changes** is a new section in Settings. It holds the tweaks that save a change once, such as Automation Banners, Lock Screen Duration and OTA Updates.
+- **One-Time Changes** is a new section in Settings. It holds the tweaks that save a change once, such as Automation Banners, Lock Screen Wake Duration and OTA Updates.
 - **FastLockX Lite and JIT Enabler** can be used on iOS 27 again. Neither has been confirmed there yet, so try them one at a time.
 - **System Cleanup** selects crash logs for you.
 - **System Info** shows whether your device is supported.
