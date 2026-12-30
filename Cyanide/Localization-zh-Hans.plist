@@ -1654,6 +1654,62 @@ $1</string>
 			<key>template</key>
 			<string>$1 小时 $2 分钟</string>
 		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^([0-9]+) names?$</string>
+			<key>template</key>
+			<string>$1 个名称</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>(?s)^Not tested yet on this device and build \((.+?)\)\.\n\nCyanide has a kernel profile for it from the ios-offsets-db project, so Experimental mode can try\. It may fail or restart the phone; please send the log either way\.$</string>
+			<key>template</key>
+			<string>尚未在此设备和构建版本（$1）上测试。
+
+Cyanide 有适用于此设备的来自 ios-offsets-db 项目的内核配置，因此可以用实验模式尝试。运行可能会失败或导致手机重启；无论结果如何，请发送日志。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>(?s)^Not tested yet on this device and build \((.+?)\)\.\n\nCyanide has an untested kernel profile for it, so Experimental mode can try\. It may fail or restart the phone; please send the log either way\.$</string>
+			<key>template</key>
+			<string>尚未在此设备和构建版本（$1）上测试。
+
+Cyanide 有适用于此设备的未经测试的内核配置，因此可以用实验模式尝试。运行可能会失败或导致手机重启；无论结果如何，请发送日志。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>(?s)^Not supported on iOS (.+?)\.\n\nApple fixed the Apple Neural Engine flaw Cyanide relies on in iOS 27\.3, so it only works up to 27\.2\.1\.$</string>
+			<key>template</key>
+			<string>不支持 iOS $1。
+
+Apple 已在 iOS 27.3 中修复了 Cyanide 所依赖的 Apple 神经网络引擎漏洞，因此最高只支持 27.2.1。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>(?s)^This is Cyanide Terminus\. It only runs on iOS 27\.0 to 27\.2\.1\.\n\nYour device has iOS (.+?)\. Please use Cyanide 1\.x instead: github\.com/kolbicz/Cyanide$</string>
+			<key>template</key>
+			<string>这是 Cyanide Terminus，只能在 iOS 27.0 至 27.2.1 上运行。
+
+你的设备运行的是 iOS $1，请改用 Cyanide 1.x：github.com/kolbicz/Cyanide</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+?) replaced with (.+)\. Respring to see it; restart or Restore to undo\.$</string>
+			<key>template</key>
+			<string>已将 $1 替换为 $2。注销后即可看到效果；重启设备或使用“恢复”可撤销。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>^(.+?) restored\. Respring to see it\.$</string>
+			<key>template</key>
+			<string>已恢复 $1。注销后即可看到效果。</string>
+		</dict>
+		<dict>
+			<key>pattern</key>
+			<string>(?s)^(.+?) can't be used as the (.+?): (.+)$</string>
+			<key>template</key>
+			<string>无法将 $1 用作 $2：$3</string>
+		</dict>
 	</array>
 	<key>strings</key>
 	<dict>
@@ -7304,6 +7360,112 @@ Set the names in the tweak's settings. The first run finds your carriers, or typ
 		<string>选择效果…</string>
 		<key>Cylinder</key>
 		<string>Cylinder</string>
+		<key>Live tweaks aren't available on this device yet.</key>
+		<string>此设备暂不支持实时插件。</string>
+		<key>Not tested on this device with iOS 27 yet.</key>
+		<string>尚未在此设备的 iOS 27 上测试。</string>
+		<key>Support</key>
+		<string>支持状态</string>
+		<key>Supported</key>
+		<string>支持</string>
+		<key>Not supported</key>
+		<string>不支持</string>
+		<key>Experimental, on</key>
+		<string>实验模式，已开启</string>
+		<key>Experimental, off</key>
+		<string>实验模式，已关闭</string>
+		<key>iOS beta: file tools only</key>
+		<string>iOS 测试版：仅支持文件工具</string>
+		<key>Experimental Enabled</key>
+		<string>已启用实验模式</string>
+		<key>Run Cyanide again. If it fails, please send the log. You can turn Experimental off in Settings, System Info.</key>
+		<string>请重新运行 Cyanide。如果运行失败，请发送日志。你可以在“设置”的“系统信息”中关闭实验模式。</string>
+		<key>Tweaks don't work on iOS betas yet. File Browser, System Cleanup and other tools that change files do. Nothing was changed.</key>
+		<string>插件暂不支持 iOS 测试版，但文件浏览器、系统清理等文件修改工具可以使用。未作任何更改。</string>
+		<key>This iPhone runs a beta of iOS 27. Cyanide hasn't been tested on it, and a run can restart the phone.
+
+Kernel access and tools that change files are available, such as File Browser and System Cleanup. Tweaks don't work on betas yet.
+
+Whether it works or not, please send the log.</key>
+		<string>这台 iPhone 运行的是 iOS 27 测试版。Cyanide 尚未在此版本上测试过，运行时可能导致手机重启。
+
+可以使用内核访问以及文件浏览器、系统清理等文件修改工具，插件暂不支持测试版。
+
+无论是否成功，请发送日志。</string>
+		<key>The sandbox was lifted, but the file folders still could not be opened. Check the log.</key>
+		<string>沙盒限制已解除，但仍无法打开文件夹。请查看日志。</string>
+		<key>The app bundle's owner/mode/flags could not be verified after the attempt; restart and check the log.</key>
+		<string>操作后无法核实 App 包的所有者、权限和标志。请重启并查看日志。</string>
+		<key>No names set</key>
+		<string>未设置名称</string>
+		<key>Choose what each carrier should be called.</key>
+		<string>为每个运营商设置要显示的名称。</string>
+		<key>Shows your own names for your carriers. A name follows the carrier, not the SIM slot, so it stays right when eSIMs trade places. Only the label changes; service and signal are untouched.
+
+Run Cyanide after changing a name, and keep it open with the screen on until the run finishes. A respring brings the real names back until the next run, and so can turning an eSIM off and on.</key>
+		<string>用自定义名称显示运营商。名称跟随运营商而不是 SIM 卡槽，因此 eSIM 互换位置后仍然正确。只会更改显示的名称，不影响服务和信号。
+
+更改名称后请运行 Cyanide，并在运行结束前保持 App 打开且屏幕点亮。注销后会恢复原来的名称，直到下次运行；关闭再打开 eSIM 也可能恢复原名称。</string>
+		<key>Getting root access…</key>
+		<string>正在获取 Root 访问权限…</string>
+		<key>Subfolder search is unavailable in this folder.</key>
+		<string>无法在此文件夹中搜索子文件夹。</string>
+		<key>Search incomplete. No matches found in the part searched.</key>
+		<string>搜索未完成。已搜索的部分中没有匹配项。</string>
+		<key>This plist contains a single value. Open it in the text viewer.</key>
+		<string>此 plist 只包含一个值。请在文本查看器中打开。</string>
+		<key>The value is not a signed 64-bit integer.</key>
+		<string>该值不是有符号 64 位整数。</string>
+		<key>Checking the app</key>
+		<string>正在检查 App</string>
+		<key>Opening it in the background</key>
+		<string>正在后台打开 App</string>
+		<key>Changing the bundle ID</key>
+		<string>正在更改 Bundle ID</string>
+		<key>The IPA is saved. This takes a few seconds.</key>
+		<string>IPA 已保存。还需要几秒钟。</string>
+		<key>Customizes the dock icon count and the home screen icon grid (columns and rows; on iPad also separately for landscape). It can move a selected app into a newly available Dock slot, optionally hide icon labels, and apply separate icon capacities to the first and remaining Home Screen pages.
+
+The Watusi WhatsApp duplicate is selected by default for the optional Dock move; enter another app's bundle identifier in Settings to change it.</key>
+		<string>自定义程序坞图标数量和主屏幕图标网格（列数和行数；在 iPad 上还可单独设置横屏）。还可以将所选 App 移到程序坞新增的位置、隐藏图标名称，并为主屏幕第一页和其余页面分别设置图标容量。
+
+可选的“自动将所选 App 添加到程序坞”默认选择 Watusi 的 WhatsApp 分身；要更改，请在“设置”中输入其他 App 的 Bundle ID。</string>
+		<key>Not Tested Yet</key>
+		<string>尚未测试</string>
+		<key>You Need Cyanide 1.x</key>
+		<string>请使用 Cyanide 1.x</string>
+		<key>Combine</key>
+		<string>组合</string>
+		<key>Pick One</key>
+		<string>单选</string>
+		<key>Preview of the page effect</key>
+		<string>翻页效果预览</string>
+		<key>Cylinder's effects are by the people named above, from Cylinder by Reed Weichler and Ryan Nair (MIT License). Combined effects run in the order you pick them.</key>
+		<string>Cylinder 的效果由以上列出的作者制作，来自 Reed Weichler 和 Ryan Nair 的 Cylinder（MIT 许可证）。组合多个效果时，将按你选择的顺序播放。</string>
+		<key>3D effects when you swipe between pages</key>
+		<string>在主屏幕翻页时显示 3D 效果</string>
+		<key>Pages move in 3D while you swipe between them.
+
+Run Cyanide after choosing, and keep it open with the screen on until the run finishes. New icons and pages get the effect too; run it again after moving many icons, adding widgets or changing the size of the home screen grid. A respring removes it until the next run.</key>
+		<string>在主屏幕页面之间轻扫时，页面会呈现 3D 动态效果。
+
+选择效果后请运行 Cyanide，并在运行结束前保持 App 打开且屏幕点亮。新增的图标和页面也会应用此效果；如果移动了大量图标、添加了小组件或更改了主屏幕网格大小，请重新运行一次。注销后效果会消失，直到下次运行。</string>
+		<key>Enter a whole number between −9223372036854775808 and 9223372036854775807.</key>
+		<string>请输入 −9223372036854775808 至 9223372036854775807 之间的整数。</string>
+		<key>The home screen's pages turn, bend or fly apart as you swipe, and follow your finger both ways. All 62 of Cylinder's effects are here, from Cube to Rubik's Cube, Vortex and Hyperspace, and nine more. See each one before you apply it, or combine several.
+
+The effect is worked out once for your own icons and then played by SpringBoard itself, so it uses nothing while the home screen is still. New icons and pages get it too.
+
+Keep Cyanide open and the screen on until the run finishes. Applied in memory: a respring undoes it until the next Cyanide run.
+
+The effects are from Cylinder by Reed Weichler and Ryan Nair (MIT License), by the authors named in the list. Playing them from the scroll position is ossieandco's idea (lara-f2).</key>
+		<string>在主屏幕翻页时，页面会随手指翻转、弯曲或散开，向左向右轻扫都会跟手。这里收录了 Cylinder 的全部 62 种效果，包括“Cube”、“Rubik's Cube”、“Vortex”和“Hyperspace”，另外还新增了 9 种。应用前可以逐一预览，也可以组合多种效果。
+
+效果会根据你的图标预先计算一次，之后由 SpringBoard 自行播放，因此主屏幕静止时不占用任何资源。新增的图标和页面也会应用此效果。
+
+运行结束前，请保持 Cyanide 打开且屏幕点亮。效果仅在内存中生效，注销后会失效，直到下次运行 Cyanide。
+
+这些效果来自 Reed Weichler 和 Ryan Nair 的 Cylinder（MIT 许可证），各效果的作者见列表。根据滚动位置播放效果是 ossieandco 的创意 (lara-f2)。</string>
 	</dict>
 </dict>
 </plist>
