@@ -59,6 +59,7 @@ static const CGFloat kBadge = 18.0;
 
 + (CGFloat)occupiedWidth { return kEdge + kWidth + kGap; }
 
+API_AVAILABLE(ios(26.0))
 static UIVisualEffectView *side_glass(void)
 {
     UIGlassEffect *glass = [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
