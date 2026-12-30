@@ -225,7 +225,9 @@ UIScrollView *CYMainScrollView(UIViewController *screen)
 
 - (instancetype)initWithRootViewController:(UIViewController *)root
 {
-    if ((self = [self init])) self.viewControllers = @[root];
+    if ((self = [super initWithNavigationBarClass:CYNavigationBar.class toolbarClass:nil])) {
+        self.viewControllers = @[root];
+    }
     return self;
 }
 
