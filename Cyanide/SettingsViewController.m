@@ -68,6 +68,8 @@
 #import "tweaks/cylinder.h"
 #import "CarrierAliasViewController.h"
 #import "CylinderEffectsViewController.h"
+#import "tweaks/force120.h"
+#import "tweaks/force120_apps.h"
 #import "AppPickerViewController.h"
 #import "tweaks/hide_home_bar.h"
 #import "tweaks/QuickLoader.h"
@@ -637,6 +639,9 @@ NSString * const kSettingsCarrierAliasRules = @"CarrierAliasRules";
 NSString * const kSettingsCylinderEnabled = @"CylinderEnabled";
 NSString * const kSettingsCylinderEffect = @"CylinderEffect";
 NSString * const kSettingsSwitcherAutoCloseBundles = @"SwitcherAutoCloseBundles";
+NSString * const kSettingsForce120Enabled = @"Force120Enabled";
+NSString * const kSettingsForce120AlwaysHold = @"Force120AlwaysHold";
+NSString * const kSettingsForce120AllApps = @"Force120AllApps";
 NSString * const kSettingsInstallRightAway = @"InstallRightAway";
 NSString * const kSettingsFastLockXLiteEnabled = @"FastLockXLiteEnabled";
 static NSString * const kSettingsFastLockXLiteBlockMusic = @"FastLockXLiteBlockMusic";
@@ -1062,6 +1067,12 @@ static bool settings_stop_cylinder_registered(BOOL springboardWillDie)
     return cylinder_stop_in_session();
 }
 
+static bool settings_stop_force120_registered(BOOL springboardWillDie)
+{
+    if (springboardWillDie) return false;
+    return force120_stop_in_session();
+}
+
 // Bundle IDs from the setting: separated by commas, spaces or new lines.
 static NSArray<NSString *> *settings_autoclose_bundles(NSUserDefaults *d)
 {
@@ -1204,6 +1215,9 @@ static void settings_each_springboard_cleanup_entry(void (^block)(const Settings
         { kSettingsCarrierAliasEnabled, "Carrier Alias", NULL, settings_stop_carrieralias_registered, carrieralias_forget_remote_state, NULL, NO, NO },
         // BOTH NO: it runs in SpringBoard on its own.
         { kSettingsCylinderEnabled, "Cylinder", NULL, settings_stop_cylinder_registered, cylinder_forget_remote_state, NULL, NO, NO },
+        // BOTH NO: it stays in SpringBoard on its own; nothing needs the session
+        // kept open.
+        { kSettingsForce120Enabled, "120 Hz ProMotion", NULL, settings_stop_force120_registered, NULL, NULL, NO, NO },
         { kSettingsGravityLiteEnabled, "Gravity Lite", settings_request_gravitylite_stop, settings_stop_gravitylite_registered, gravitylite_forget_remote_state, NULL, YES, YES },
         { kSettingsThemerEnabled, "Themer", settings_request_themer_stop, settings_stop_themer_registered, themer_forget_remote_state, settings_themer_running, YES, YES },
         { kSettingsSnowBoardLiteEnabled, "SnowBoard Lite", NULL, settings_stop_themer_registered, themer_forget_remote_state, NULL, YES, YES },
@@ -1261,6 +1275,8 @@ static BOOL settings_cleanup_entry_has_runtime_state(NSUserDefaults *d,
     if (!entry) return NO;
     if (entry->isRunning && entry->isRunning()) return YES;
     if (entry->key && settings_tweak_is_applied(entry->key)) return YES;
+    // After a failed run only its record is left.
+    if ([entry->key isEqualToString:kSettingsForce120Enabled] && force120_undo_pending()) return YES;
     (void)d;
     return NO;
 }
@@ -1560,6 +1576,7 @@ static NSSet<NSString *> *settings_springboard_oneshot_keys(void)
             kSettingsSwitcherAutoCloseEnabled,
             kSettingsCarrierAliasEnabled,
             kSettingsCylinderEnabled,
+            kSettingsForce120Enabled,
             kSettingsDSDisableAppLibrary,
             kSettingsDSDisableIconFlyIn,
             kSettingsDSHideNewAppDots,
@@ -1750,6 +1767,10 @@ BOOL settings_tweak_needs_apply(NSString *key)
     if ([key isEqualToString:kSettingsSBToolsWithTweaks] &&
         !settings_sbtools_has_changes(NSUserDefaults.standardUserDefaults)) return NO;
     if (!settings_tweak_is_applied(key)) return YES;
+    // Its option was changed since, or it was stopped by Clean Up.
+    if ([key isEqualToString:kSettingsForce120Enabled] &&
+        !force120_applied_with([NSUserDefaults.standardUserDefaults boolForKey:kSettingsForce120AlwaysHold],
+                               [NSUserDefaults.standardUserDefaults boolForKey:kSettingsForce120AllApps])) return YES;
     NSMutableSet *requested = settings_reapply_requested_set();
     @synchronized (requested) { return [requested containsObject:key]; }
 }
@@ -2363,12 +2384,27 @@ static void settings_stop_springboard_tweaks_locked(const char *reason,
     settings_forget_springboard_tweak_state_locked();
 }
 
+// Switched off, but its own record says something of it is still there. Only
+// 120 Hz keeps one: the applied markers are dropped after a failed run and after
+// a respring.
+BOOL settings_tweak_undo_pending(NSString *key)
+{
+    return [key isEqualToString:kSettingsForce120Enabled] && force120_undo_pending() &&
+           ![NSUserDefaults.standardUserDefaults boolForKey:key];
+}
+
+static BOOL settings_disabled_tweak_needs_undo(NSUserDefaults *d, NSString *key)
+{
+    if ([d boolForKey:key]) return NO;
+    return settings_tweak_is_applied(key) || settings_tweak_undo_pending(key);
+}
+
 static BOOL settings_disabled_applied_springboard_cleanup_needed(NSUserDefaults *d)
 {
     __block BOOL needed = NO;
     settings_each_springboard_cleanup_entry(^(const SettingsSpringBoardTweakCleanupEntry *entry) {
         if (needed || !entry->key || !entry->stop) return;
-        needed = ![d boolForKey:entry->key] && settings_tweak_is_applied(entry->key);
+        needed = settings_disabled_tweak_needs_undo(d, entry->key);
     });
     return needed;
 }
@@ -2377,7 +2413,7 @@ static void settings_stop_disabled_applied_springboard_tweaks_locked(NSUserDefau
 {
     settings_each_springboard_cleanup_entry(^(const SettingsSpringBoardTweakCleanupEntry *entry) {
         if (!entry->key || !entry->stop) return;
-        if ([d boolForKey:entry->key] || !settings_tweak_is_applied(entry->key)) return;
+        if (!settings_disabled_tweak_needs_undo(d, entry->key)) return;
         if (entry->requestStop) entry->requestStop();
         @try {
             bool stopped = g_springboard_rc_ready ? entry->stop(NO) : false;
@@ -3979,6 +4015,9 @@ static void settings_terminal_kexploit_cleanup_sync_internal(const char *reason)
             settings_forget_springboard_tweak_state_locked();
         }
     }
+    // Like other one-shot tweaks it's only undone in an open session.
+    if (!terminating && force120_undo_pending())
+        log_user("[CLEANUP] 120 Hz ProMotion is still on. A respring ends it for apps and touches, a restart of the iPhone all of it.\n");
 
     // iOS 27 Terminus: hand the ANE/KRW carrier to a persistent helper before
     // this process releases the local chain, but only on an app-termination
@@ -9421,6 +9460,13 @@ static BOOL settings_key_is_autoclose(NSString *key)
     return [key isEqualToString:kSettingsSwitcherAutoCloseEnabled];
 }
 
+static BOOL settings_key_is_force120(NSString *key)
+{
+    return [key isEqualToString:kSettingsForce120Enabled] ||
+           [key isEqualToString:kSettingsForce120AlwaysHold] ||
+           [key isEqualToString:kSettingsForce120AllApps];
+}
+
 static BOOL settings_key_is_gravitylite(NSString *key)
 {
     return [key isEqualToString:kSettingsGravityLiteEnabled] ||
@@ -10113,6 +10159,31 @@ static void settings_schedule_live_apply_for_key(NSString *key)
         return;
     }
 
+    if (settings_key_is_force120(key)) {
+        // Without a session both wait for the next run: an option change counts
+        // as pending, a switch-off is remembered by force120_undo_pending().
+        settings_notify_package_queue_changed_async();
+        if (!g_springboard_rc_ready || ios27_unavailable_key(kSettingsForce120Enabled)) return;
+        dispatch_async(dispatch_get_global_queue(0, 0), ^{
+            @synchronized (settings_rc_lock()) {
+                if (settings_cleanup_in_progress() || !g_springboard_rc_ready) return;
+                if ([d boolForKey:kSettingsForce120Enabled]) {
+                    settings_mark_tweak_applied(kSettingsForce120Enabled, NO);   // in case Cyanide ends halfway
+                    bool ok = force120_apply_in_session([d boolForKey:kSettingsForce120AlwaysHold],
+                                                        [d boolForKey:kSettingsForce120AllApps]);
+                    settings_mark_tweak_applied(kSettingsForce120Enabled, ok);
+                    printf("[SETTINGS] live 120 Hz ProMotion apply result=%d\n", ok);
+                } else if (force120_undo_pending()) {
+                    bool ok = force120_stop_in_session();
+                    settings_mark_tweak_applied(kSettingsForce120Enabled, NO);
+                    printf("[SETTINGS] live 120 Hz ProMotion stop result=%d\n", ok);
+                }
+            }
+            settings_notify_package_queue_changed_async();
+        });
+        return;
+    }
+
     if (settings_key_is_lockedpreviews(key)) {
         if ([d boolForKey:kSettingsLockedPreviewsEnabled] && g_springboard_rc_ready) {
             dispatch_async(dispatch_get_global_queue(0, 0), ^{
@@ -10654,6 +10725,9 @@ void settings_register_defaults(void)
         kSettingsCylinderEnabled: @NO,
         kSettingsCylinderEffect: @"Cube",
         kSettingsSwitcherAutoCloseBundles: @"",
+        kSettingsForce120Enabled: @NO,
+        kSettingsForce120AlwaysHold: @NO,
+        kSettingsForce120AllApps: @YES,
         kSettingsInstallRightAway: @YES,
 
         kSettingsQuickLoaderEnabled: @NO,
@@ -10885,6 +10959,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
             BOOL runNiceBarLite = settings_enabled_tweak_should_run(d, kSettingsNiceBarLiteEnabled, springBoardPendingOnly);
             BOOL runAxonLite = settings_enabled_tweak_should_run(d, kSettingsAxonLiteEnabled, springBoardPendingOnly);
             BOOL runAppSwitcherGrid = settings_enabled_tweak_should_run(d, kSettingsAppSwitcherGridEnabled, springBoardPendingOnly);
+            BOOL runForce120 = settings_enabled_tweak_should_run(d, kSettingsForce120Enabled, springBoardPendingOnly);
             BOOL runFloatingDock = settings_enabled_tweak_should_run(d, kSettingsFloatingDockEnabled, springBoardPendingOnly);
             BOOL runLockedPreviews = settings_enabled_tweak_should_run(d, kSettingsLockedPreviewsEnabled, springBoardPendingOnly);
             BOOL relockPreviews = !lockedPreviewsEnabled && lockedpreviews_relock_pending();
@@ -10934,7 +11009,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                 forceSpringBoardRefresh = NO;
                 if (runCarPlaySiri) resetPowercuff = NO;
             }
-            BOOL needsSpringBoardWork = runSBTools || runSBC || runDarkTweaks || runStatBar || runNSBar || runNiceBarLite || runAxonLite || runGravityLite || runLayoutExtras || restoreLayoutExtras || runAppSwitcherGrid || runFloatingDock || runLockedPreviews || relockPreviews || runAutoClose || runCylinder || runCarrierAlias || runThemer || runSnowBoardLite || runLiveWP || runStageStrip || runFastLockXLite || runQuickLoader || runRepoTweaks || cleanupDisabledSpringBoardTweaks || undoDarkTweaks;
+            BOOL needsSpringBoardWork = runSBTools || runSBC || runDarkTweaks || runStatBar || runNSBar || runNiceBarLite || runAxonLite || runGravityLite || runLayoutExtras || restoreLayoutExtras || runAppSwitcherGrid || runForce120 || runFloatingDock || runLockedPreviews || relockPreviews || runAutoClose || runCylinder || runCarrierAlias || runThemer || runSnowBoardLite || runLiveWP || runStageStrip || runFastLockXLite || runQuickLoader || runRepoTweaks || cleanupDisabledSpringBoardTweaks || undoDarkTweaks;
             BOOL needsSpringBoard = needsSpringBoardWork || forceSpringBoardRefresh;
             if (oneConnection && needsSpringBoard && (runPowercuff || resetPowercuff)) {
                 runPowercuff = NO;
@@ -10970,6 +11045,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
             if (runAxonLite) total++;
             if (runGravityLite) total++;
             if (runAppSwitcherGrid) total++;
+            if (runForce120) total++;
             if (runFloatingDock) total++;
             if (runLockedPreviews || relockPreviews) total++;
             if (runAutoClose) total++;
@@ -10994,6 +11070,7 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
             if (runNiceBarLite) [enabledTweaks addObject:@"nicebar"];
             if (runAxonLite) [enabledTweaks addObject:@"axon"];
             if (runAppSwitcherGrid) [enabledTweaks addObject:@"app-switcher-grid"];
+            if (runForce120) [enabledTweaks addObject:@"force-120"];
             if (runFloatingDock) [enabledTweaks addObject:@"ipad-dock"];
             if (runLockedPreviews) [enabledTweaks addObject:@"locked-previews"];
             if (runAutoClose) [enabledTweaks addObject:@"switcher-autoclose"];
@@ -11572,6 +11649,8 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                     if (cleanupDisabledSpringBoardTweaks) {
                         settings_progress(&step, total, "Stopping disabled SpringBoard tweaks");
                         settings_stop_disabled_applied_springboard_tweaks_locked(d);
+                        if (settings_tweak_undo_pending(kSettingsForce120Enabled))
+                            [runWarnings addObject:@"turning off 120 Hz ProMotion"];
                     }
 
                     if (undoDarkTweaks) {
@@ -11832,6 +11911,24 @@ static void settings_run_actions_internal(BOOL pendingOnly, NSSet<NSString *> *r
                         if (!ok) [runWarnings addObject:@"App Switcher Grid"];
                     } else if (!appSwitcherGridEnabled) {
                         appswitchergrid_stop_in_session();
+                    }
+
+                    if ((sessionLost = settings_run_session_lost_locked())) {
+                        runCompletionMessage = sessionLost;
+                        return;
+                    }
+                    // Read again: it can be switched off while the run is on its way here.
+                    if (runForce120 && [d boolForKey:kSettingsForce120Enabled]) {
+                        settings_progress(&step, total, "Turning on 120 Hz ProMotion");
+                        settings_mark_tweak_applied(kSettingsForce120Enabled, NO);   // in case Cyanide ends halfway
+                        bool ok = force120_apply_in_session([d boolForKey:kSettingsForce120AlwaysHold],
+                                                            [d boolForKey:kSettingsForce120AllApps]);
+                        settings_mark_tweak_applied(kSettingsForce120Enabled, ok);
+                        printf("[SETTINGS] 120 Hz ProMotion result=%d\n", ok);
+                        log_user("%s 120 Hz ProMotion %s.\n",
+                                 ok ? "[OK]" : "[WARN]",
+                                 ok ? "enabled" : "did not apply cleanly");
+                        if (!ok) [runWarnings addObject:@"120 Hz ProMotion"];
                     }
 
                     if ((sessionLost = settings_run_session_lost_locked())) {
@@ -16207,6 +16304,13 @@ BOOL settings_root_remove_xattr(NSString *path, const char *name, NSString **err
     [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:@"warning"];
     [self.tableView registerClass:UITableViewCell.class forCellReuseIdentifier:@"bundle"];
     [self installInstallerReturnButtonIfNeeded];
+    if (self.detailMode && self.underlyingSection == SectionForce120) {
+        // The run's sheet closes without viewWillAppear: here.
+        [[NSNotificationCenter defaultCenter] addObserver:self.tableView
+                                                 selector:@selector(reloadData)
+                                                     name:PackageQueueDidChangeNotification
+                                                   object:nil];
+    }
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(remoteCallStateDidChange:)
                                                  name:kSettingsRemoteCallStateDidChangeNotification
@@ -17057,6 +17161,8 @@ static NSUInteger settings_tab_index_for_title(UITabBarController *tab, NSString
         [self.tableView reloadSections:[NSIndexSet indexSetWithIndex:RootSectionAbout]
                       withRowAnimation:UITableViewRowAnimationNone];
     }
+
+    if (self.detailMode && self.underlyingSection == SectionForce120) [self.tableView reloadData];
 
     // The NanoRegistry plist lives behind a sandbox wall on-device. Keep the
     // detail panel passive; the explicit "Load Current" button performs the
@@ -17920,6 +18026,37 @@ static const NSInteger kPasscodePreviewRow = 1;
     ];
 }
 
+- (NSArray<NSDictionary *> *)force120Rows
+{
+    BOOL enabled = [NSUserDefaults.standardUserDefaults boolForKey:kSettingsForce120Enabled];
+    BOOL applied = settings_tweak_is_applied(kSettingsForce120Enabled);
+    NSString *title = !force120_undo_pending() ? @"120 Hz: Off" : applied ? @"120 Hz: On" : @"120 Hz: Not confirmed";
+    NSString *detail = !enabled ? (force120_undo_pending() ? @"Turns off with the next run."
+                                           : @"Turn it on in the Installer.")
+        : settings_tweak_needs_apply(kSettingsForce120Enabled) ? @"Your settings apply with the next run."
+        : @"Stays on after Cyanide closes, until a respring.";
+    return @[
+        @{ @"kind": @"info",
+           @"title": title,
+           @"subtitle": detail },
+        @{ @"kind": @"info",
+           @"title": force120_apps_active_here() ? @"Cyanide itself: Every speed" : @"Cyanide itself: Apple's speeds",
+           @"subtitle": @"Set when an app is opened. Close and reopen apps, and Cyanide, after a run." },
+        @{ @"kind": @"toggle",
+           @"key": kSettingsForce120AllApps,
+           @"title": @"Every app, every speed",
+           @"subtitle": @"Apps scroll at 120 Hz even when slow, where iOS picks 48 to 80. Uses more battery while scrolling." },
+        @{ @"kind": @"toggle",
+           @"key": kSettingsForce120AlwaysHold,
+           @"title": @"Always hold 120 Hz",
+           @"subtitle": @"Also when nothing is touched. May stop the display from slowing down and uses more battery." },
+        @{ @"kind": @"button",
+           @"title": @"Restore Normal Frame Rate",
+           @"action": @"force120-restore",
+           @"destructive": @YES },
+    ];
+}
+
 - (NSArray<NSDictionary *> *)floatingDockRows
 {
     BOOL applied = settings_tweak_is_applied(kSettingsFloatingDockEnabled);
@@ -18111,6 +18248,14 @@ static const NSInteger kPasscodePreviewRow = 1;
     } else if (section == SectionAppSwitcherGrid) {
         [out addObject:@{@"title": @"Switcher style",
                          @"value": settings_tweak_is_applied(kSettingsAppSwitcherGridEnabled) ? @"Grid" : @"Stock"}];
+    } else if (section == SectionForce120) {
+        [out addObject:@{@"title": @"120 Hz",
+                         @"value": !force120_undo_pending() ? @"Off"
+                                 : settings_tweak_is_applied(kSettingsForce120Enabled) ? @"On" : @"Not confirmed"}];
+        [out addObject:@{@"title": @"Every app, every speed",
+                         @"value": [d boolForKey:kSettingsForce120AllApps] ? @"On" : @"Off"}];
+        [out addObject:@{@"title": @"Always hold 120 Hz",
+                         @"value": [d boolForKey:kSettingsForce120AlwaysHold] ? @"On" : @"Off"}];
     } else if (section == SectionFloatingDock) {
         [out addObject:@{@"title": @"Dock",
                          @"value": settings_tweak_is_applied(kSettingsFloatingDockEnabled) ? @"iPad" : @"Stock"}];
@@ -18185,6 +18330,7 @@ static const NSInteger kPasscodePreviewRow = 1;
         case SectionNiceBarLite: return self.nicebarLiteRows;
         case SectionAxonLite:  return self.axonLiteRows;
         case SectionAppSwitcherGrid: return self.appSwitcherGridRows;
+        case SectionForce120: return self.force120Rows;
         case SectionFloatingDock: return self.floatingDockRows;
         case SectionFastLockXLite: return settings_fastlockx_lite_install_allowed() ? self.fastLockXLiteRows : @[];
         case SectionGravityLite: return self.gravityLiteRows;
@@ -18229,6 +18375,7 @@ static const NSInteger kPasscodePreviewRow = 1;
 #endif
         @{ @"title": @"Gravity Lite",       @"icon": @"arrow.down.circle.fill",              @"color": [UIColor systemGreenColor],  @"section": @(SectionGravityLite) },
         @{ @"title": @"App Switcher Grid",  @"icon": @"square.grid.2x2.fill",                @"color": [UIColor systemOrangeColor], @"section": @(SectionAppSwitcherGrid) },
+        @{ @"title": @"120 Hz ProMotion",   @"icon": @"speedometer",                         @"color": [UIColor systemPinkColor],   @"section": @(SectionForce120) },
         @{ @"title": @"iPad Dock",          @"icon": @"dock.rectangle",                      @"color": [UIColor systemBlueColor],   @"section": @(SectionFloatingDock) },
         @{ @"title": @"Auto-Close Switcher Cards", @"icon": @"rectangle.stack.badge.minus",  @"color": [UIColor systemRedColor],    @"section": @(SectionSwitcherAutoClose) },
         @{ @"title": @"Carrier Alias",      @"icon": @"simcard.2",                           @"color": [UIColor systemGreenColor],  @"section": @(SectionCarrierAlias) },
@@ -18683,6 +18830,9 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
     }
     if (s == SectionAppSwitcherGrid) {
         return CyanideLocalized(@"Runtime patch. It changes SpringBoard's app switcher style in memory, writes no system files, and a respring restores stock. Unsupported builds may glitch the app switcher or crash SpringBoard.");
+    }
+    if (s == SectionForce120) {
+        return CyanideLocalized(@"120 Hz is requested for 5 seconds each time a touch starts or ends. Then iOS decides again, so the display can slow down. With \"Every app, every speed\", apps also ask for 120 Hz whenever they scroll, and the 60 Hz limit for apps that don't declare 120 Hz is lifted. Games and videos that ask for 60 or less, and Low Power Mode, stay as they are. A respring ends both. An option for fast animations stays on until you restore the normal frame rate here or reboot.");
     }
     if (s == SectionFloatingDock) {
         return CyanideLocalized(@"SpringBoard's own iPad-style Dock with the App Library button, created in memory for the current SpringBoard session. Writes no system files; it turns on SpringBoard's \"App Library in Dock\" preference while active and off again when you turn the tweak off. Works together with Disable App Library: the App Library is then only in the Dock.\n\nPorted from hxhlb/cyanide (Banana).");
@@ -21944,6 +22094,8 @@ void cyanide_present_contact(UIViewController *host)
     }
 
     settings_schedule_live_apply_for_key(key);
+    // Its info row says that the change waits for a run.
+    if (settings_key_is_force120(key) && !g_springboard_rc_ready) [self.tableView reloadData];
     [self presentApplyLogIfRunning];
 }
 
@@ -23035,8 +23187,9 @@ void cyanide_present_contact(UIViewController *host)
                 }
                 NSInteger cleared = [[PackageQueue sharedQueue] pendingCount];
                 [[PackageQueue sharedQueue] clear];
+                cleared -= [[PackageQueue sharedQueue] pendingCount];   // what a run still has to undo
                 log_user("[INSTALLER] Reset: deactivated %lu package(s), cleared %ld pending change(s).\n",
-                         (unsigned long)uninstalled, (long)cleared);
+                         (unsigned long)uninstalled, (long)MAX(cleared, 0));
                 [self.tableView reloadData];
             }]];
             settings_present_controller(ac, self);
@@ -23464,6 +23617,19 @@ void cyanide_present_contact(UIViewController *host)
                     [self reloadSectionOrAll:SectionAppSwitcherGrid];
                 });
             });
+        }
+        return;
+    }
+
+    if (indexPath.section == SectionForce120) {
+        NSDictionary *row = [self rowsForSection:indexPath.section][indexPath.row];
+        if ([row[@"action"] isEqualToString:@"force120-restore"]) {
+            // Like removing it in the Installer, so that a run is there to undo it.
+            for (Package *package in [PackageCatalog allPackages]) {
+                if (![package.enabledKey isEqualToString:kSettingsForce120Enabled]) continue;
+                [[PackageQueue sharedQueue] queueIntent:PackageQueueIntentUninstall forPackage:package];
+            }
+            [self.tableView reloadData];
         }
         return;
     }

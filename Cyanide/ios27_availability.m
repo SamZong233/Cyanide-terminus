@@ -9,12 +9,14 @@
 #import "kexploit/offsets.h"
 #import "kexploit/terminus_duo_selftest.h"
 #import "kexploit/terminus_a13_legacy.h"
+#import "tweaks/force120.h"
 
 static NSString * const kLive    = @"Live tweaks aren't available on this device yet.";
 static NSString * const kFiles   = @"Needs file access, which isn't available on iOS 27 yet.";
 static NSString * const kProcess = @"Needs access to another system process, which isn't available on iOS 27 yet.";
 static NSString * const kProcessA13 = @"Not tested on this device with iOS 27 yet.";
 static NSString * const kAdapt   = @"Not adapted to iOS 27 yet.";
+static NSString * const kBuild   = @"Only checked on iOS 27.0.1 (24A446).";
 
 static BOOL ios27_applies(void)
 {
@@ -28,6 +30,7 @@ static BOOL ios27_applies(void)
 
 NSString *ios27_unavailable_key(NSString *enabledKey)
 {
+    if ([enabledKey isEqualToString:kSettingsForce120Enabled]) return force120_build_verified() ? nil : kBuild;
     if (!enabledKey || !ios27_applies()) return nil;
     static NSDictionary<NSString *, NSString *> *blocked;
     static dispatch_once_t once;
@@ -71,6 +74,7 @@ NSString *ios27_unavailable_key(NSString *enabledKey)
 
 NSString *ios27_unavailable_section(NSInteger settingsSection)
 {
+    if (settingsSection == SectionForce120) return ios27_unavailable_key(kSettingsForce120Enabled);
     if (!ios27_applies()) return nil;
     switch ((SettingsSection)settingsSection) {
         case SectionStatBar:         return ios27_unavailable_key(kSettingsStatBarEnabled);

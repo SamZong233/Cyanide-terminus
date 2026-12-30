@@ -49,6 +49,7 @@ typedef NS_ENUM(NSInteger, SettingsSection) {
     SectionLiquidGlass,
     SectionCarrierAlias,
     SectionCylinder,
+    SectionForce120,
     SectionCount,
 };
 
@@ -155,6 +156,9 @@ extern NSString * const kSettingsCarrierAliasRules;
 extern NSString * const kSettingsCylinderEnabled;
 extern NSString * const kSettingsCylinderEffect;
 extern NSString * const kSettingsSwitcherAutoCloseBundles;
+extern NSString * const kSettingsForce120Enabled;
+extern NSString * const kSettingsForce120AlwaysHold;
+extern NSString * const kSettingsForce120AllApps;
 // Launch Options: Installer toggles apply at once when kernel access is saved.
 extern NSString * const kSettingsInstallRightAway;
 extern NSString * const kSettingsFastLockXLiteEnabled;
@@ -228,6 +232,8 @@ void settings_rerun_last_actions(void);
 BOOL settings_tweak_is_applied(NSString *key);
 // Not applied yet, or applied and queued again by the re-apply button.
 BOOL settings_tweak_needs_apply(NSString *key);
+// Switched off, but a run still has to undo it.
+BOOL settings_tweak_undo_pending(NSString *key);
 void settings_mark_tweak_needs_apply(NSString *key);
 // SpringBoard Tools applied with the tweaks (Settings → Lara → SpringBoard
 // Tools → Apply with Tweaks). settings_sbtools_note: its screen applied the

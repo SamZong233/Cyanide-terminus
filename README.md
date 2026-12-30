@@ -61,6 +61,7 @@ in **OTA Updates** was tested on an iPhone 11 Pro with 27.2.1.
 | --- | --- |
 | **Axon Lite** | Group Notification Center requests by app |
 | **App Switcher Grid** | Grid-style app switcher |
+| **120 Hz ProMotion** | 120 Hz instead of 80 around each touch, and at every scroll speed in apps opened afterwards. iOS 27.0.1 (24A446) only |
 | **iPad Dock** | iPad-style Dock with the App Library button |
 | **Locked App Previews** | Notification previews for apps locked with Face ID (iOS 18+) |
 | **CarPlay without Siri** | Lifts iOS 18's "To use CarPlay, enable Siri" lock-out while Siri stays off, per connection: Control Center button, Shortcuts action (for a "When CarPlay connects" automation), `cyanide://carplay` or Run |
