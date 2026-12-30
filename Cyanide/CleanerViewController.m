@@ -7,7 +7,6 @@
 #import "CleanerViewController.h"
 #import "FBAppContainers.h"
 #import "SettingsViewController.h"
-#import "Localization/CyanideLanguage.h"
 #import "FileBrowserViewController.h"
 #import "LogTextView.h"
 #import "installer/MainTabBarController.h"

@@ -18398,7 +18398,7 @@ static BOOL settings_is_mte_hidden_tool(NSDictionary *row)
         return CyanideLocalized(@"Terminus kernel access starts when you choose Run. Keep Alive applies only while Cyanide is minimized; an App Switcher kill still terminates the process.");
     }
     if (s == SectionSBC && settings_home_screen_rotates()) {
-        return [NSString stringWithFormat:@"A page holds as many icons as the portrait grid. If the landscape grid has fewer places, the last icons on a full page only appear in portrait. The iPad's Dock sizes itself. Page defaults are %ld icons on page one and %ld on later pages.",
+        return [NSString stringWithFormat:CyanideLocalized(@"A page holds as many icons as the portrait grid. If the landscape grid has fewer places, the last icons on a full page only appear in portrait. The iPad's Dock sizes itself. Page defaults are %ld icons on page one and %ld on later pages."),
                 (long)kSBCDefaultFirstPageIcons, (long)kSBCDefaultOtherPageIcons];
     }
     if (s == SectionSBC) {

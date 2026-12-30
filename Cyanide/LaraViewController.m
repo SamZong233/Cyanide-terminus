@@ -919,8 +919,8 @@ static const NSInteger kLaraHUDModeCount = sizeof(kLaraHUDModes) / sizeof(kLaraH
         [me.tableView reloadData];
         if (!ipa) { [sheet failWithMessage:failure]; return; }
         NSString *path = ipa;
-        NSString *summary = [NSString stringWithFormat:@"%@ is saved in Decrypted IPAs.%@%@", ipa.lastPathComponent,
-                             customBundleID.length ? [NSString stringWithFormat:@"\n\nCustom bundle ID: %@. Re-sign the IPA with a profile for that ID before installing.", customBundleID] : @"",
+        NSString *summary = [NSString stringWithFormat:CyanideLocalized(@"%@ is saved in Decrypted IPAs.%@%@"), ipa.lastPathComponent,
+                             customBundleID.length ? [NSString stringWithFormat:CyanideLocalized(@"\n\nCustom bundle ID: %@. Re-sign the IPA with a profile for that ID before installing."), customBundleID] : @"",
                              error.length ? [@"\n\n" stringByAppendingString:error] : @""];
         [sheet finishWithMessage:summary onShare:^(UIViewController *presenter, UIView *source) {
             filebrowser_share_file(presenter, path, NO, nil, source, nil);

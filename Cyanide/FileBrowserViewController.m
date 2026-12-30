@@ -4,7 +4,6 @@
 //
 
 #import "FileBrowserViewController.h"
-#import "Localization/CyanideLanguage.h"
 #import "SettingsViewController.h"
 #import "kexploit/kernel_session.h"
 #import "kexploit/terminus_sbx.h"
@@ -3498,7 +3497,7 @@ static const NSUInteger kFBSizeShownItems = 100;
         UILabel *note = nil;
         if (self.searchTruncated && self.shown.count) {
             note = [UILabel new];
-            note.text = [NSString stringWithFormat:@"Incomplete search. Showing %lu matches. Some folders were unreadable or a limit was reached (%lu results, %lu entries or %.0f s).",
+            note.text = [NSString stringWithFormat:CyanideLocalized(@"Incomplete search. Showing %lu matches. Some folders were unreadable or a limit was reached (%lu results, %lu entries or %.0f s)."),
                          (unsigned long)self.shown.count, (unsigned long)kFBSearchMaxResults,
                          (unsigned long)kFBSearchMaxVisited, kFBSearchMaxSeconds];
             note.font = [UIFont systemFontOfSize:13];

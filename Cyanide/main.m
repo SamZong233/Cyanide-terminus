@@ -53,7 +53,7 @@
     // People send screenshots of this screen: show which version refused.
     NSDictionary *info = NSBundle.mainBundle.infoDictionary;
     UILabel *appVersion = [UILabel new];
-    appVersion.text = [NSString stringWithFormat:@"Cyanide %@ (%@)",
+    appVersion.text = [NSString stringWithFormat:CyanideLocalized(@"Cyanide %@ (%@)"),
                        info[@"CFBundleShortVersionString"] ?: @"?",
                        info[@"CFBundleVersion"] ?: @"?"];
     appVersion.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];

@@ -7170,6 +7170,112 @@ Credits: abooodix0 for the SysMetricMeasurement research.</key>
 		<string>重度</string>
 		<key>Hide Home Bar</key>
 		<string>隐藏底部横条</string>
+		<key>
+
+Installing it replaces this app.</key>
+		<string>
+
+安装后会替换当前 App。</string>
+		<key>%@ Wasn't Decrypted</key>
+		<string>未能解密 %@</string>
+		<key>%ld:%02ld · Keep Cyanide open until it's done.</key>
+		<string>%ld:%02ld · 完成前请勿关闭 Cyanide</string>
+		<key>A name can't be empty or very long.</key>
+		<string>名称不能为空，也不能过长。</string>
+		<key>Add Carrier…</key>
+		<string>添加运营商…</string>
+		<key>Build the IPA</key>
+		<string>构建 IPA</string>
+		<key>Carrier Alias</key>
+		<string>运营商别名</string>
+		<key>Carrier Names</key>
+		<string>运营商名称</string>
+		<key>Carrier name</key>
+		<string>运营商名称</string>
+		<key>Carriers</key>
+		<string>运营商</string>
+		<key>Connect to the Home Screen</key>
+		<string>连接到主屏幕</string>
+		<key>Cyanide %@ (%@)</key>
+		<string>Cyanide 版本 %@（%@）</string>
+		<key>Cyanide has a kernel profile for this device and build (%s)%s, but it has not been tested on a phone yet. A run may fail or restart the phone. Please send the log either way. You can turn this off here at any time.</key>
+		<string>Cyanide 有适用于这台设备和当前构建版本的内核配置（%s）%s，但尚未在真机上测试。运行可能失败或导致手机重启。无论是否成功，请发送日志。你可以随时在这里关闭实验模式。</string>
+		<key>Cyanide hasn't been tested on this device and iOS build. A run may fail or restart it.
+
+Cyanide closes now. Open it again to start. You can turn Experimental off in Settings, System Info.</key>
+		<string>Cyanide 尚未在这台设备和当前 iOS 构建版本上测试过。运行可能失败或导致设备重启。
+
+Cyanide 即将关闭。请重新打开以开始使用。你可以在“设置”的“系统信息”中关闭实验模式。</string>
+		<key>Cyanide runs on exact iOS 27.0 to 27.2.1 device and build pairs with a kernel profile.</key>
+		<string>Cyanide 支持 iOS 27.0 至 27.2.1 中有对应内核配置的设备和构建版本组合。</string>
+		<key>Decrypt the code</key>
+		<string>解密代码</string>
+		<key>Disconnect from the Home Screen</key>
+		<string>断开与主屏幕的连接</string>
+		<key>Edit Names…</key>
+		<string>编辑名称…</string>
+		<key>Enable Experimental</key>
+		<string>启用实验模式</string>
+		<key>Enable Experimental Mode</key>
+		<string>启用实验模式</string>
+		<key>Enable Experimental mode?</key>
+		<string>启用实验模式？</string>
+		<key>Enable and Close</key>
+		<string>启用并关闭</string>
+		<key>Experimental mode</key>
+		<string>实验模式</string>
+		<key>Experimental mode runs Cyanide with an untested kernel profile for this device and build. It may fail or restart the phone. Please send the log either way.</key>
+		<string>实验模式会使用适用于这台设备和当前构建版本、未经测试的内核配置。运行可能失败或导致手机重启。无论是否成功，请发送日志。</string>
+		<key>Experimental mode runs Cyanide with offsets from the ios-offsets-db project that have not been tested on a phone yet. It may fail or restart the phone. Please send the log either way.</key>
+		<string>实验模式使用来自 ios-offsets-db 项目、未经真机测试的偏移量。运行可能失败或导致手机重启。无论是否成功，请发送日志。</string>
+		<key>Get Cyanide 1.x</key>
+		<string>获取 Cyanide 1.x</string>
+		<key>Incomplete search. Showing %lu matches. Some folders were unreadable or a limit was reached (%lu results, %lu entries or %.0f s).</key>
+		<string>搜索未完成，已显示 %lu 个匹配项。部分文件夹无法读取，或已达到上限（%lu 个结果、%lu 个条目或 %.0f 秒）。</string>
+		<key>Name Not Saved</key>
+		<string>无法保存名称</string>
+		<key>Name to show</key>
+		<string>自定名称</string>
+		<key>Real name</key>
+		<string>原名</string>
+		<key>Start the app</key>
+		<string>启动 App</string>
+		<key>Tap a carrier to rename it. Run Cyanide to apply the changes.</key>
+		<string>轻点运营商即可改名。运行 Cyanide 以应用更改。</string>
+		<key>Terminus kernel access starts when you choose Run. Keep Alive applies only while Cyanide is minimized; an App Switcher kill still terminates the process.</key>
+		<string>选择“运行”后，Terminus 才会开始访问内核。“后台保持运行”仅在 Cyanide 切到后台时有效。从 App 切换器中关闭 Cyanide 仍会终止进程。</string>
+		<key>This iOS beta gives kernel access and tools that change files only. Tweaks don't work there yet.</key>
+		<string>在这个 iOS 测试版上，仅支持内核访问和文件修改工具，暂不支持插件。</string>
+		<key>This takes about 10 seconds.</key>
+		<string>这大约需要 10 秒。</string>
+		<key>Turn Carrier Alias on and run Cyanide once to find your carriers, or add one by name.</key>
+		<string>开启“运营商别名”并运行一次 Cyanide 来查找运营商，也可以按名称手动添加。</string>
+		<key>Use Real Name</key>
+		<string>恢复原名</string>
+		<key>Your own names for your carriers</key>
+		<string>自定义运营商名称</string>
+		<key>iOS Beta</key>
+		<string>iOS 测试版</string>
+		<key>A page holds as many icons as the portrait grid. If the landscape grid has fewer places, the last icons on a full page only appear in portrait. The iPad's Dock sizes itself. Page defaults are %ld icons on page one and %ld on later pages.</key>
+		<string>每页可容纳的图标数量由竖屏网格决定。如果横屏网格能放下的图标较少，排满一页时，最后几个图标只能在竖屏下看到。iPad 会自动调整程序坞大小。默认情况下，第一页可放 %ld 个图标，后续每页可放 %ld 个。</string>
+		<key>Add Carrier</key>
+		<string>添加运营商</string>
+		<key>Show this carrier as:</key>
+		<string>将此运营商显示为：</string>
+		<key>Type the carrier's name as the status bar shows it, then the name to show instead.</key>
+		<string>先输入状态栏中显示的运营商名称，再输入你想显示的名称。</string>
+		<key> from the ios-offsets-db project</key>
+		<string>，来自 ios-offsets-db 项目</string>
+		<key>Shows any name you like in place of your carrier's, wherever SpringBoard shows it. Works with one or two lines.
+
+A name follows the carrier itself, not the SIM slot, so it stays right when eSIMs trade places. Only the label changes: carrier selection, signal and service are untouched.
+
+Set the names in the tweak's settings. The first run finds your carriers, or type a carrier's name as the status bar shows it. Keep Cyanide open and the screen on until the run finishes. Applied in memory: a respring undoes it until the next Cyanide run.</key>
+		<string>自定主屏幕和系统界面中显示的运营商名称，支持单卡和双卡。
+
+名称与运营商关联，切换 eSIM 卡槽后仍会正确显示。此插件只更改显示名称，不影响运营商选择、信号或服务。
+
+请在插件设置中编辑名称。首次运行时会查找运营商，你也可以手动输入状态栏中显示的运营商名称。运行完成前，请保持 Cyanide 打开并让屏幕保持点亮。更改仅在内存中生效，注销后需重新运行 Cyanide。</string>
 	</dict>
 </dict>
 </plist>
